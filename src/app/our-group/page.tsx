@@ -18,7 +18,6 @@ import rect11 from "../../../assets/Our group page/web/strip/rect-11.jpg";
 import frame395 from "../../../assets/Our group page/web/strip/frame-2147237395.jpg";
 import rect0 from "../../../assets/Our group page/web/strip/rect-0.jpg";
 import rect1 from "../../../assets/Our group page/web/strip/rect-1.jpg";
-import FutureMarquee from "../future-marquee";
 import GroupMilestones from "../group-milestones";
 import GroupStrip from "../group-strip";
 import ScrollReveal from "../scroll-reveal";
@@ -147,7 +146,6 @@ export default function OurGroupPage() {
         </div>
       </section>
 
-      <FutureMarquee />
       <SiteFooter />
       <ScrollReveal />
     </div>

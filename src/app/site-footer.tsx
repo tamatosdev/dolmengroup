@@ -6,6 +6,7 @@ import { FormEvent, useState } from "react";
 import arrowRight from "../../assets/arrow-right.svg";
 import arrowUp from "../../assets/arrow-up.svg";
 import footerLogo from "../../assets/footer-logo.png";
+import FutureMarquee from "./future-marquee";
 import { SHOW_DOLMEN_CITY_ISLAMABAD } from "./project-visibility";
 import { submitMail } from "./submit-mail";
 
@@ -73,120 +74,124 @@ export default function SiteFooter() {
   };
 
   return (
-    <footer className="site-footer" id="site-footer">
-      <div className="footer-top">
-        <Link className="footer-brand" href="/" aria-label="Dolmen home">
-          <Image src={footerLogo} alt="Dolmen - Building a better future" />
-        </Link>
+    <>
+      {/* Every page gets the same Dolmen Mall photo strip above the footer. */}
+      <FutureMarquee />
+      <footer className="site-footer" id="site-footer">
+        <div className="footer-top">
+          <Link className="footer-brand" href="/" aria-label="Dolmen home">
+            <Image src={footerLogo} alt="Dolmen - Building a better future" />
+          </Link>
 
-        <div className="newsletter">
-          <h2>Stay Updated</h2>
-          <form className="newsletter-form" onSubmit={handleNewsletterSubmit} noValidate>
-            <label className="sr-only" htmlFor="email">
-              Email address
-            </label>
-            <input
-              id="email"
-              name="email"
-              type="email"
-              placeholder="Type your email"
-              required
-              suppressHydrationWarning
-            />
-            <button type="submit" disabled={newsletterStatus === "loading"}>
-              {newsletterStatus === "loading" ? "Sending..." : "Subscribe"}
-              <Image src={arrowRight} alt="" aria-hidden="true" />
-            </button>
-          </form>
-          {newsletterFeedback ? (
-            <p className={`newsletter-feedback is-${newsletterStatus}`} role="status">
-              {newsletterFeedback}
-            </p>
-          ) : null}
-        </div>
-      </div>
-
-      <nav className="footer-nav" aria-label="Footer">
-        <div className="footer-link-group">
-          <h2>Company</h2>
-          <Link href="/our-group/">About</Link>
-          <a href="#reit">REIT</a>
-          <Link href="/#updates">Updates</Link>
-          <Link href="/career/">Careers</Link>
-          <Link href="/contact/">Contact</Link>
+          <div className="newsletter">
+            <h2>Stay Updated</h2>
+            <form className="newsletter-form" onSubmit={handleNewsletterSubmit} noValidate>
+              <label className="sr-only" htmlFor="email">
+                Email address
+              </label>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                placeholder="Type your email"
+                required
+                suppressHydrationWarning
+              />
+              <button type="submit" disabled={newsletterStatus === "loading"}>
+                {newsletterStatus === "loading" ? "Sending..." : "Subscribe"}
+                <Image src={arrowRight} alt="" aria-hidden="true" />
+              </button>
+            </form>
+            {newsletterFeedback ? (
+              <p className={`newsletter-feedback is-${newsletterStatus}`} role="status">
+                {newsletterFeedback}
+              </p>
+            ) : null}
+          </div>
         </div>
 
-        <div className="footer-link-group">
-          <h2>Malls</h2>
-          <Link href="/dolmen-mall-clifton/">Dolmen Mall Clifton</Link>
-          <Link href="/dolmen-mall-lahore/">Dolmen Mall Lahore</Link>
-          <Link href="/dolmen-mall-tariq-road/">Dolmen Mall Tariq Road</Link>
-          <Link href="/dolmen-mall-hyderi/">Dolmen Mall Hyderi</Link>
-        </div>
-
-        <div className="footer-link-group">
-          <h2>Offices</h2>
-          <Link href="/the-harbour-front/">The Harbour Front</Link>
-          <Link href="/sky-towers/">Sky Towers</Link>
-          <Link href="/corporate-office-block/">Corporate Office Block</Link>
-          <Link href="/executive-tower/">Executive Tower</Link>
-        </div>
-
-        <div className="footer-link-group">
-          <h2>Residences</h2>
-          <Link href="/the-grove-residency/">The Grove Residency</Link>
-          {SHOW_DOLMEN_CITY_ISLAMABAD ? (
-            <>
-              <Link href="/dolmen-city-karachi/">Dolmen City Karachi</Link>
-              <Link href="/dolmen-residences-islamabad/">Dolmen Residences Islamabad</Link>
-            </>
-          ) : null}
-        </div>
-
-        {/* Entertainment and Retail share the last column, one above the other. */}
-        <div className="footer-nav-stack">
+        <nav className="footer-nav" aria-label="Footer">
           <div className="footer-link-group">
-            <h2>Entertainment</h2>
-            <Link href="/sindbads-wonderland/">Sindbad&apos;s Wonderland</Link>
+            <h2>Company</h2>
+            <Link href="/our-group/">About</Link>
+            <a href="#reit">REIT</a>
+            <Link href="/#updates">Updates</Link>
+            <Link href="/career/">Careers</Link>
+            <Link href="/contact/">Contact</Link>
           </div>
 
           <div className="footer-link-group">
-            <h2>Retail</h2>
-            <Link href="/giordano/">Giordano</Link>
-            <Link href="/bala-bala/">Bala Bala</Link>
+            <h2>Malls</h2>
+            <Link href="/dolmen-mall-clifton/">Dolmen Mall Clifton</Link>
+            <Link href="/dolmen-mall-lahore/">Dolmen Mall Lahore</Link>
+            <Link href="/dolmen-mall-tariq-road/">Dolmen Mall Tariq Road</Link>
+            <Link href="/dolmen-mall-hyderi/">Dolmen Mall Hyderi</Link>
           </div>
+
+          <div className="footer-link-group">
+            <h2>Offices</h2>
+            <Link href="/the-harbour-front/">The Harbour Front</Link>
+            <Link href="/sky-towers/">Sky Towers</Link>
+            <Link href="/corporate-office-block/">Corporate Office Block</Link>
+            <Link href="/executive-tower/">Executive Tower</Link>
+          </div>
+
+          <div className="footer-link-group">
+            <h2>Residences</h2>
+            <Link href="/the-grove-residency/">The Grove Residency</Link>
+            {SHOW_DOLMEN_CITY_ISLAMABAD ? (
+              <>
+                <Link href="/dolmen-city-karachi/">Dolmen City Karachi</Link>
+                <Link href="/dolmen-residences-islamabad/">Dolmen Residences Islamabad</Link>
+              </>
+            ) : null}
+          </div>
+
+          {/* Entertainment and Retail share the last column, one above the other. */}
+          <div className="footer-nav-stack">
+            <div className="footer-link-group">
+              <h2>Entertainment</h2>
+              <Link href="/sindbads-wonderland/">Sindbad&apos;s Wonderland</Link>
+            </div>
+
+            <div className="footer-link-group">
+              <h2>Retail</h2>
+              <Link href="/giordano/">Giordano</Link>
+              <Link href="/bala-bala/">Bala Bala</Link>
+            </div>
+          </div>
+        </nav>
+
+        <div className="footer-bottom">
+          <div className="footer-socials">
+            <a href="#facebook" aria-label="Facebook">
+              <FacebookIcon />
+            </a>
+            <a href="#instagram" aria-label="Instagram">
+              <InstagramIcon />
+            </a>
+            <a
+              href="https://www.linkedin.com/company/dolmengroup/"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="LinkedIn"
+            >
+              <LinkedInIcon />
+            </a>
+          </div>
+
+          <span className="footer-copy">
+            © 2026 Dolmen Group. All rights reserved. Designed and Developed by{" "}
+            <a className="footer-credit" href="https://tamatos.com/" target="_blank" rel="noopener noreferrer">
+              tamatos
+            </a>
+          </span>
+
+          <a className="back-to-top" href="#top" aria-label="Back to top">
+            <Image src={arrowUp} alt="" aria-hidden="true" />
+          </a>
         </div>
-      </nav>
-
-      <div className="footer-bottom">
-        <div className="footer-socials">
-          <a href="#facebook" aria-label="Facebook">
-            <FacebookIcon />
-          </a>
-          <a href="#instagram" aria-label="Instagram">
-            <InstagramIcon />
-          </a>
-          <a
-            href="https://www.linkedin.com/company/dolmengroup/"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="LinkedIn"
-          >
-            <LinkedInIcon />
-          </a>
-        </div>
-
-        <span className="footer-copy">
-          © 2026 Dolmen Group. All rights reserved. Designed and Developed by{" "}
-          <a className="footer-credit" href="https://tamatos.com/" target="_blank" rel="noopener noreferrer">
-            tamatos
-          </a>
-        </span>
-
-        <a className="back-to-top" href="#top" aria-label="Back to top">
-          <Image src={arrowUp} alt="" aria-hidden="true" />
-        </a>
-      </div>
-    </footer>
+      </footer>
+    </>
   );
 }

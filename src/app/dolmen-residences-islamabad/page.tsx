@@ -9,7 +9,6 @@ import gallery3 from "../../../assets/Dolmen Residencies Islamabad/web/slider/Re
 import gallery4 from "../../../assets/Dolmen Residencies Islamabad/web/slider/Elevated Terrace Garden.jpg";
 import gallery5 from "../../../assets/Dolmen Residencies Islamabad/web/slider/Curated Public Spaces.jpg";
 import gallery6 from "../../../assets/Dolmen Residencies Islamabad/web/slider/Steps Turn into Memories.jpg";
-import FutureMarquee from "../future-marquee";
 import ProjectGallery from "../project-gallery";
 import ProjectHero from "../project-hero";
 import ProjectIntro from "../project-intro";
@@ -42,6 +41,10 @@ export default function DolmenResidencesIslamabadPage() {
         lightShadeRight
         // Light overlay over the whole banner, like the other project heroes.
         tinted
+        // Darker overlay so the text reads clearly over the bright photo.
+        strongShade
+        // Phones: crop only the bottom, so the tower tops stay below the header.
+        mobileImageFocus="50% 0%"
       />
       <ProjectIntro
         titleLines={["Elevated Urban Living", "in"]}
@@ -51,6 +54,7 @@ export default function DolmenResidencesIslamabadPage() {
           "This beautifully landscaped private central park brings natural serenity into everyday urban life. Integrated pathways, soothing water features, amphitheatre style and casual seating spaces transform this elevated oasis into a premier destination for relaxation, social connection and wellness.",
           "Ensuring absolute peace of mind, the entire neighbourhood is embedded within a highly safe and secure environment. It is a carefree haven where families can freely explore expansive parklands, seamlessly blending modern design, nature and top-tier safety.",
         ]}
+        cta={{ label: "Visit Website", href: "https://dci.com.pk/" }}
         wideImage={{ src: wideImage, alt: "Living room in an apartment at Dolmen Residences Islamabad" }}
         tallImage={{ src: tallImage, alt: "Residential towers around the central park at Dolmen Residences Islamabad" }}
       />
@@ -82,7 +86,6 @@ export default function DolmenResidencesIslamabadPage() {
           { src: gallery6, title: "Steps Turn into Memories" },
         ]}
       />
-      <FutureMarquee />
       <SiteFooter />
       <ScrollReveal />
     </div>

@@ -5,7 +5,6 @@ import brush from "../../assets/brush.svg";
 import AboutStats from "./about-stats";
 import DolmenHero from "./dolmen-hero";
 import FeaturedDevelopments from "./featured-developments";
-import FutureMarquee from "./future-marquee";
 import LatestUpdates from "./latest-updates";
 import ProjectSlides from "./project-slides";
 import ContactSection from "./contact-section";
@@ -69,7 +68,6 @@ export default function Home() {
 
       <ContactTalk />
 
-      <FutureMarquee />
 
       <SiteFooter />
     </div>
