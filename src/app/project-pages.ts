@@ -9,6 +9,7 @@ const projectPages: Record<string, string> = {
   "Dolmen Mall Tariq Road": "/dolmen-mall-tariq-road/",
   "Dolmen Mall Hyderi": "/dolmen-mall-hyderi/",
   "Dolmen City Islamabad": "/dolmen-city-islamabad/",
+  "Dolmen Residences Islamabad": "/dolmen-residences-islamabad/",
   "The Harbour Front": "/the-harbour-front/",
   "Sky Towers": "/sky-towers/",
   "Corporate Office Block": "/corporate-office-block/",

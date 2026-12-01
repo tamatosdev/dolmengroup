@@ -61,6 +61,9 @@ export default function GiordanoPage() {
         highlight="Experience"
         slides={[{ src: experienceImage, title: "The Giordano Experience" }]}
         hideCaption
+        // The shop window sits a little left of centre in the photo: crop it
+        // into the middle on phones.
+        mobileCrop={{ aspect: "4 / 3", position: "38% 50%" }}
       />
       <SiteFooter />
       <ScrollReveal />

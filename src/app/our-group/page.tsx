@@ -120,7 +120,7 @@ export default function OurGroupPage() {
 
       <section className="group-statement" aria-labelledby="group-statement-title">
         <h2 className="group-statement-title" id="group-statement-title" data-reveal>
-          From landmark developments to everyday experiences, we create spaces that bring people businesses and{" "}
+          From landmark developments to everyday experiences, we create spaces that bring people, businesses and{" "}
           <span className="project-intro-highlight">
             communities together
             <Image className="title-brush" src={brush} alt="" aria-hidden="true" />

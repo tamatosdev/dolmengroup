@@ -5,6 +5,9 @@ import wideImage from "../../../assets/Sindbad/Ultimate Family Entertainment Zon
 import gallery1 from "../../../assets/Sindbad/Immersive Adventure Experience/Sindbad (3).jpg";
 import gallery2 from "../../../assets/Sindbad/Immersive Adventure Experience/Sindbad (4).jpg";
 import gallery3 from "../../../assets/Sindbad/Immersive Adventure Experience/Sindbad (2).jpg";
+import gallery4 from "../../../assets/Sindbad/Immersive Adventure Experience/web/Family Entertainment Zone.jpg";
+import gallery5 from "../../../assets/Sindbad/Immersive Adventure Experience/web/Arcade Gaming Experience.jpg";
+import gallery6 from "../../../assets/Sindbad/Immersive Adventure Experience/web/Immersive Entertainment Zone.jpg";
 import heroMobileImage from "../../../assets/Sindbad/mobile hero section image.jpg";
 import ProjectGallery from "../project-gallery";
 import ProjectHero from "../project-hero";
@@ -64,6 +67,9 @@ export default function SindbadsWonderlandPage() {
           { src: gallery1, title: "Indoor Amusement & Play Arena" },
           { src: gallery2, title: "Soft Play Zone" },
           { src: gallery3, title: "Sindbad’s Wonderland Entrance" },
+          { src: gallery4, title: "Family Entertainment Zone" },
+          { src: gallery5, title: "Arcade Gaming Experience" },
+          { src: gallery6, title: "Immersive Entertainment Zone" },
         ]}
       />
       <SiteFooter />

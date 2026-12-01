@@ -57,6 +57,8 @@ export default function CareerPage() {
         description="Discover rewarding opportunities across Pakistan’s premier retail and commercial destinations. Grow your career with a legacy of excellence."
         image={heroImage}
         mobileImage={heroMobileImage}
+        // Keep the heads in view below the header on wide screens.
+        imageFocus="50% 0%"
       />
       <CareerApply />
       <section className="career-discover" aria-labelledby="career-discover-title">

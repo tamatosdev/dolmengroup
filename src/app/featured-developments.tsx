@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import arrowRight from "../../assets/arrow-right.svg";
 import corporateOfficeBlock from "../../assets/Featured Project/Corporate Office Block.jpg";
 import dolmenCityIslamabad from "../../assets/Development Project/Dolmen City Islamabad.jpg";
+import dolmenResidencesIslamabad from "../../assets/Dolmen Residencies Islamabad/web/hero.jpg";
 import dolmenMallHyderi from "../../assets/Featured Project/Dolmen Mall Hyderi.jpg";
 import dolmenMallClifton from "../../assets/Featured Project/Dolmen Mall Clifton.jpg";
 import dolmenMallLahore from "../../assets/Featured Project/Dolmen Mall Lahore.jpg";
@@ -25,6 +26,12 @@ type Development = {
 };
 
 const developments: Development[] = [
+  ...(SHOW_DOLMEN_CITY_ISLAMABAD
+    ? ([
+        { image: dolmenCityIslamabad, title: "Dolmen City Islamabad", caption: "A PLACE CALLED HOME" },
+        { image: dolmenResidencesIslamabad, title: "Dolmen Residences Islamabad", caption: "CRAFTED FOR MODERN LIVING" },
+      ] satisfies Development[])
+    : []),
   { image: groveResidency, title: "Grove Residency", caption: "A PLACE CALLED HOME" },
   { image: dolmenMallLahore, title: "Dolmen Mall Lahore", caption: "DESTINATION OF CHOICE" },
   { image: skyTower, title: "Sky Towers", caption: "ELEVATED BUSINESS, REDEFINED" },
@@ -34,9 +41,6 @@ const developments: Development[] = [
   { image: harbourFront, title: "The Harbour Front", caption: "WHERE BUSINESS MEETS THE SEA" },
   { image: executiveTower, title: "Executive Tower", caption: "THE ADDRESS OF DISTINCTION" },
   { image: dolmenMallTariqRoad, title: "Dolmen Mall Tariq Road", caption: "AT THE HEART OF KARACHI" },
-  ...(SHOW_DOLMEN_CITY_ISLAMABAD
-    ? [{ image: dolmenCityIslamabad, title: "Dolmen City Islamabad", caption: "RESORT STYLE LIVING" } satisfies Development]
-    : []),
 ];
 
 const DRAG_THRESHOLD = 64;

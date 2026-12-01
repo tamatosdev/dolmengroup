@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
-import heroImage from "../../../assets/Dolmen City Islamabad page/hero section.jpg";
-import tallImage from "../../../assets/Dolmen City Islamabad page/islamabad’s New Luxury Standard/image 1336 (12).jpg";
-import wideImage from "../../../assets/Dolmen City Islamabad page/islamabad’s New Luxury Standard/image 1335 (12).jpg";
-import gallery1 from "../../../assets/Dolmen City Islamabad page/Grand Atrium & Concourse/Grand Atrium & Concourse.jpg";
-import gallery2 from "../../../assets/Dolmen City Islamabad page/Grand Atrium & Concourse/Dolmen City Islamabad (4).jpg";
-import gallery3 from "../../../assets/Dolmen City Islamabad page/Grand Atrium & Concourse/Dolmen City Islamabad (5).jpg";
-import gallery4 from "../../../assets/Dolmen City Islamabad page/Grand Atrium & Concourse/Dolmen City Islamabad (6).jpg";
-import heroMobileImage from "../../../assets/Dolmen City Islamabad page/mobile hero section image.jpg";
+import heroImage from "../../../assets/Dolmen City Islamabad page/web/hero-updated.jpg";
+import heroMobileImage from "../../../assets/Dolmen City Islamabad page/web/hero-mobile-updated.jpg";
+import tallImage from "../../../assets/Dolmen City Islamabad page/web/intro-tall.jpg";
+import wideImage from "../../../assets/Dolmen City Islamabad page/web/intro-wide.jpg";
+import gallery1 from "../../../assets/Dolmen City Islamabad page/web/slider/Ultimate Shopping Destination.jpg";
+import gallery2 from "../../../assets/Dolmen City Islamabad page/web/slider/Modern Living Redefined.jpg";
+import gallery3 from "../../../assets/Dolmen City Islamabad page/web/slider/Open-Air Boulevard.jpg";
+import gallery4 from "../../../assets/Dolmen City Islamabad page/web/slider/Premium Corporate Offices.jpg";
+import gallery5 from "../../../assets/Dolmen City Islamabad page/web/slider/Private Recreational Club.jpg";
+import gallery6 from "../../../assets/Dolmen City Islamabad page/web/slider/Community Mosque.jpg";
 import ProjectGallery from "../project-gallery";
 import ProjectHero from "../project-hero";
 import ProjectIntro from "../project-intro";
@@ -15,10 +17,12 @@ import ScrollReveal from "../scroll-reveal";
 import SiteFooter from "../site-footer";
 import SiteHeader from "../site-header";
 
+const description =
+  "Envisioned for the capital, Dolmen City Islamabad integrates retail, workspace and modern living in a single connected landmark.";
+
 export const metadata: Metadata = {
   title: "Dolmen City Islamabad | Dolmen Group",
-  description:
-    "Dolmen City Islamabad will bring shopping, working, living together in a connected destination envisioned for the capital.",
+  description,
 };
 
 export default function DolmenCityIslamabadPage() {
@@ -28,7 +32,7 @@ export default function DolmenCityIslamabadPage() {
       <ProjectHero
         category="Residence"
         titleLines={["Dolmen City", "Islamabad"]}
-        description="Dolmen City Islamabad will bring shopping, working, living together in a connected destination envisioned for the capital."
+        description={description}
         image={heroImage}
         mobileImage={heroMobileImage}
       />
@@ -39,8 +43,8 @@ export default function DolmenCityIslamabadPage() {
           "Discover a sanctuary where architectural brilliance meets natural splendor. Dolmen City Islamabad redefines luxury, establishing a prestigious new standard for sophisticated living in the heart of the capital.",
           "Nestled against a backdrop of breathtaking landscapes, this master-planned development seamlessly blends contemporary innovation with serene beauty. Every detail is meticulously crafted, offering world-class residential towers, corporate spaces and elite retail experiences designed for those who command the extraordinary.",
         ]}
-        wideImage={{ src: wideImage, alt: "Dolmen City Islamabad" }}
-        tallImage={{ src: tallImage, alt: "Dolmen City Islamabad" }}
+        wideImage={{ src: wideImage, alt: "Open-air retail street at Dolmen City Islamabad" }}
+        tallImage={{ src: tallImage, alt: "Glass-roofed atrium at Dolmen City Islamabad" }}
       />
       <ProjectStats
         label="Dolmen City Islamabad at a glance"
@@ -58,18 +62,21 @@ export default function DolmenCityIslamabadPage() {
           {
             value: "5KM",
             title: "Walking & Cycling Loop",
-            text: "Dedicated outdoor tracks promoting wellness, active living and an eco friendly community.",
+            text: "Landscaped outdoor pathways crafted for daily fitness, active lifestyles and green living.",
           },
         ]}
       />
+      {/* Slide captions are the image file names. */}
       <ProjectGallery
         titleLead="Inside Islamabad’s New"
         highlight="Landmark"
         slides={[
-          { src: gallery1, title: "Grand Atrium & Concourse" },
-          { src: gallery2, title: "Master Planned Community" },
-          { src: gallery3, title: "Lifestyle Boulevard" },
-          { src: gallery4, title: "Dolmen Mall Islamabad" },
+          { src: gallery1, title: "Ultimate Shopping Destination" },
+          { src: gallery2, title: "Modern Living Redefined" },
+          { src: gallery3, title: "Open-Air Boulevard" },
+          { src: gallery4, title: "Premium Corporate Offices" },
+          { src: gallery5, title: "Private Recreational Club" },
+          { src: gallery6, title: "Community Mosque" },
         ]}
       />
       <SiteFooter />

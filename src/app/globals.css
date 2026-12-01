@@ -923,6 +923,7 @@ body.site-loaded .dolmen-hero-stage {
   color: #ffffff;
   cursor: pointer;
   display: inline-flex;
+  font-family: "NewBlack", sans-serif;
   font-size: 16px;
   font-weight: 400;
   gap: 10px;
@@ -1169,7 +1170,7 @@ a.about-button {
 
 .project-slides {
   display: grid;
-  gap: 24px;
+  gap: 0;
   padding-bottom: 80px;
 }
 
@@ -1179,7 +1180,9 @@ a.about-button {
   height: 100svh;
   justify-content: center;
   overflow: hidden;
-  position: relative;
+  /* Stacking cards: each slide pins to the top and the next one scrolls up over it. */
+  position: sticky;
+  top: 0;
 }
 
 .project-slide::after {
@@ -3910,35 +3913,8 @@ h2#about-title {
   line-height: 1.35;
 }
 
-.contact-banner-scroll {
-  background: #f8f2ea;
-  border-radius: 5px;
-  bottom: 54px;
-  color: #111;
-  display: inline-flex;
-  font-size: 14px;
-  letter-spacing: -0.02em;
-  line-height: 1;
-  opacity: 0;
-  padding: 10px 18px;
-  position: absolute;
-  right: 60px;
-  text-decoration: none;
-  transform: translateY(20px);
-  transition: opacity 900ms ease, transform 900ms cubic-bezier(0.22, 1, 0.36, 1), background-color 200ms ease, color 200ms ease;
-  z-index: 2;
-}
 
-.contact-banner-scroll.is-visible {
-  opacity: 1;
-  transform: translateY(0);
-}
 
-.contact-banner-scroll:hover,
-.contact-banner-scroll:focus-visible {
-  background: #efe8de;
-  color: #000;
-}
 
 .contact-talk {
   background: #f8f2ea;
@@ -4230,9 +4206,6 @@ h2#about-title {
     font-size: clamp(52px, 4.6vw, 88px);
   }
 
-  .contact-banner-scroll {
-    right: clamp(37.5px, 3.125vw, 60px);
-  }
 
   .contact-talk {
     padding: clamp(100px, 10.416667vw, 200px) clamp(37.5px, 3.125vw, 60px);
@@ -4313,10 +4286,6 @@ h2#about-title {
   text-align: left;
 }
 
-.contact-banner-scroll {
-  bottom: 40px;
-  right: 30px;
-}
 
 .contact-talk {
   gap: 40px;
@@ -4768,6 +4737,11 @@ h2#about-title {
     bottom: 90px;
   }
 
+  /* Watch Full Video sits close above the heading on phones. */
+  .dolmen-hero-watch {
+    margin-bottom: 8px;
+  }
+
   .project-slide {
     height: 50svh;
   }
@@ -4884,6 +4858,54 @@ h2#about-title {
   pointer-events: none;
   position: absolute;
   z-index: 1;
+}
+
+/* ProjectHero tinted: the same gradient over a light, even tint. */
+.project-hero.is-tinted::after {
+  background:
+    linear-gradient(
+      180deg,
+      rgb(0 0 0 / 30%) 0%,
+      rgb(0 0 0 / 0%) 22%,
+      rgb(0 0 0 / 0%) 55%,
+      rgb(0 0 0 / 45%) 100%
+    ),
+    rgb(0 0 0 / 18%);
+}
+
+/* Portrait screens: the tall mobile banners are bright behind the text, so every
+   project hero gets a light tint and a deeper fade at the bottom. */
+@media (max-aspect-ratio: 1/1) {
+  .project-hero::after,
+  .project-hero.is-tinted::after {
+    background:
+      linear-gradient(
+        180deg,
+        rgb(0 0 0 / 30%) 0%,
+        rgb(0 0 0 / 0%) 22%,
+        rgb(0 0 0 / 10%) 50%,
+        rgb(0 0 0 / 60%) 100%
+      ),
+      rgb(0 0 0 / 15%);
+  }
+}
+
+/* ProjectHero lightShadeRight (wide screens): the top fade stays on ::after, and the
+   bottom shadow moves to ::before, faded toward the right edge. */
+@media (min-aspect-ratio: 1001/1000) {
+  .project-hero.is-light-right::after {
+    background: linear-gradient(180deg, rgb(0 0 0 / 30%) 0%, rgb(0 0 0 / 0%) 22%);
+  }
+
+  .project-hero.is-light-right::before {
+    background: linear-gradient(180deg, rgb(0 0 0 / 0%) 55%, rgb(0 0 0 / 45%) 100%);
+    content: "";
+    inset: 0;
+    mask-image: linear-gradient(90deg, #000 60%, rgb(0 0 0 / 30%) 100%);
+    pointer-events: none;
+    position: absolute;
+    z-index: 1;
+  }
 }
 
 .project-hero-image {
@@ -5176,6 +5198,11 @@ h2#about-title {
   .project-intro-image-tall {
     aspect-ratio: 0.895;
   }
+
+  /* A little taller than on desktop so the photo reads at phone width. */
+  .project-intro-image-wide {
+    aspect-ratio: 1.6;
+  }
 }
 
 /* Project inner pages: key figures (bordered cells, yellow value, title, short text).
@@ -5261,6 +5288,11 @@ h2#about-title {
   text-align: center;
 }
 
+/* Holds the stage and the thumbnails, which overlay it on desktop. */
+.project-gallery-frame {
+  position: relative;
+}
+
 .project-gallery-stage {
   aspect-ratio: 2.03;
   border-radius: 5px;
@@ -5279,8 +5311,12 @@ h2#about-title {
   opacity: 1;
 }
 
+/* A light tint over the whole photo, darker behind the caption, so the text reads
+   on bright images too. */
 .project-gallery-shade {
-  background: linear-gradient(20deg, rgb(0 0 0 / 55%) 0%, rgb(0 0 0 / 0%) 45%);
+  background:
+    linear-gradient(20deg, rgb(0 0 0 / 55%) 0%, rgb(0 0 0 / 0%) 50%),
+    rgb(0 0 0 / 20%);
   inset: 0;
   pointer-events: none;
   position: absolute;
@@ -5351,23 +5387,25 @@ h2#about-title {
     aspect-ratio: 3 / 2;
   }
 
-  /* Thumbnails become a swipeable row along the bottom; the caption sits above it. */
+  /* Thumbnails move out of the photo into a swipeable row below it, so the whole
+     photo stays visible; the caption sits at the photo's bottom. */
   .project-gallery-caption {
-    bottom: calc(24px + 22vw / 1.48);
     max-width: 75%;
   }
 
   .project-gallery-thumbs {
-    bottom: 12px;
     flex-direction: row;
-    left: 12px;
+    margin-top: 12px;
     max-height: none;
     overflow-x: auto;
-    right: 12px;
+    position: static;
     scrollbar-width: none;
-    top: auto;
     transform: none;
     width: auto;
+  }
+
+  .project-gallery-thumb.is-active {
+    border-color: #111111;
   }
 
   .project-gallery-thumbs::-webkit-scrollbar {
@@ -5595,20 +5633,6 @@ h2#about-title {
 @media (min-width: 1025px) {
   .business-mega-footer > .business-mega-copyright.is-desktop-hidden {
     display: none;
-  }
-}
-
-/* Mobile: soft dark overlay on the single image before the footer
-   (project gallery with one image, and the split-intro image). */
-@media (max-width: 768px) {
-  .project-gallery-stage.is-single::after,
-  .project-split-image::after {
-    background: linear-gradient(180deg, rgb(0 0 0 / 10%) 0%, rgb(0 0 0 / 38%) 100%);
-    content: "";
-    inset: 0;
-    pointer-events: none;
-    position: absolute;
-    z-index: 1;
   }
 }
 
@@ -6400,5 +6424,17 @@ h2#about-title {
 
   .group-milestones {
     padding-bottom: 120px;
+  }
+}
+
+/* Phones: optional per-page crop for the large gallery image (ProjectGallery's
+   mobileCrop prop sets these variables). */
+@media (max-width: 640px) {
+  .project-gallery-stage.is-single {
+    aspect-ratio: var(--gallery-mobile-aspect, 3 / 2);
+  }
+
+  .project-gallery-stage .project-gallery-image {
+    object-position: var(--gallery-mobile-position, 50% 50%);
   }
 }
