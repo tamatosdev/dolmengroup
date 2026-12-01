@@ -9,7 +9,6 @@ import gallery3 from "../../../assets/Dolmen City Islamabad page/web/slider/Open
 import gallery4 from "../../../assets/Dolmen City Islamabad page/web/slider/Premium Corporate Offices.jpg";
 import gallery5 from "../../../assets/Dolmen City Islamabad page/web/slider/Private Recreational Club.jpg";
 import gallery6 from "../../../assets/Dolmen City Islamabad page/web/slider/Community Mosque.jpg";
-import FutureMarquee from "../future-marquee";
 import ProjectGallery from "../project-gallery";
 import ProjectHero from "../project-hero";
 import ProjectIntro from "../project-intro";
@@ -36,6 +35,11 @@ export default function DolmenCityIslamabadPage() {
         description={description}
         image={heroImage}
         mobileImage={heroMobileImage}
+        // Darker overlay so the text reads clearly over the busy aerial photo.
+        strongShade
+        // Wide screens: crop less from the top, so the offices at the top left show
+        // below the header, while the river and mosque at the bottom stay in view.
+        imageFocus="50% 25%"
       />
       <ProjectIntro
         titleLines={["Islamabad’s New", "Luxury"]}
@@ -44,6 +48,7 @@ export default function DolmenCityIslamabadPage() {
           "Discover a sanctuary where architectural brilliance meets natural splendor. Dolmen City Islamabad redefines luxury, establishing a prestigious new standard for sophisticated living in the heart of the capital.",
           "Nestled against a backdrop of breathtaking landscapes, this master-planned development seamlessly blends contemporary innovation with serene beauty. Every detail is meticulously crafted, offering world-class residential towers, corporate spaces and elite retail experiences designed for those who command the extraordinary.",
         ]}
+        cta={{ label: "Visit Website", href: "https://dci.com.pk/" }}
         wideImage={{ src: wideImage, alt: "Open-air retail street at Dolmen City Islamabad" }}
         tallImage={{ src: tallImage, alt: "Glass-roofed atrium at Dolmen City Islamabad" }}
       />
@@ -80,7 +85,6 @@ export default function DolmenCityIslamabadPage() {
           { src: gallery6, title: "Community Mosque" },
         ]}
       />
-      <FutureMarquee />
       <SiteFooter />
       <ScrollReveal />
     </div>

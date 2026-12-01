@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import heroImage from "../../../assets/career page/hero scetion image.png";
 import heroMobileImage from "../../../assets/career page/mobile hero section image.jpg";
 import CareerApply from "../career-apply";
-import FutureMarquee from "../future-marquee";
 import ProjectHero from "../project-hero";
 import ScrollReveal from "../scroll-reveal";
 import SiteFooter from "../site-footer";
@@ -85,7 +84,6 @@ export default function CareerPage() {
           ))}
         </div>
       </section>
-      <FutureMarquee />
       <SiteFooter />
       <ScrollReveal />
     </div>

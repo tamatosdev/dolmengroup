@@ -22,13 +22,20 @@ type ProjectHeroProps = {
   tinted?: boolean;
   /** Fades the bottom shadow toward the right on wide screens, so people standing there stay visible. */
   lightShadeRight?: boolean;
+  /** A darker overlay, for busy photos where the white text is hard to read. */
+  strongShade?: boolean;
+  /**
+   * object-position for the tall mobile banner on portrait screens, e.g. "50% 0%" to crop
+   * only the bottom on short phones so the top of the photo stays below the header.
+   */
+  mobileImageFocus?: string;
 };
 
 /** Portrait screens get the tall mobile banner. */
 const MOBILE_MEDIA = "(max-aspect-ratio: 1/1)";
 
 /** Full-screen hero for project inner pages. */
-export default function ProjectHero({ category, titleLines, description, image, mobileImage, imageFocus, tinted, lightShadeRight }: ProjectHeroProps) {
+export default function ProjectHero({ category, titleLines, description, image, mobileImage, imageFocus, tinted, lightShadeRight, strongShade, mobileImageFocus }: ProjectHeroProps) {
   // Art direction: one <picture>, so each screen downloads only the banner it shows.
   const common = { alt: "", fill: true, sizes: "100vw", loading: "eager", fetchPriority: "high" } as const;
   const { props: desktopProps } = getImageProps({ ...common, src: image });
@@ -85,7 +92,7 @@ export default function ProjectHero({ category, titleLines, description, image, 
   }, []);
 
   return (
-    <section className={`project-hero${tinted ? " is-tinted" : ""}${lightShadeRight ? " is-light-right" : ""}${isVisible ? " is-visible" : ""}`} aria-labelledby="project-hero-title">
+    <section className={`project-hero${tinted ? " is-tinted" : ""}${lightShadeRight ? " is-light-right" : ""}${strongShade ? " is-strong-shade" : ""}${isVisible ? " is-visible" : ""}`} aria-labelledby="project-hero-title">
       <picture>
         {mobileProps ? (
           // srcset splits on spaces, and the asset file names contain them: encode the URL.
@@ -96,7 +103,13 @@ export default function ProjectHero({ category, titleLines, description, image, 
           alt=""
           className="project-hero-image"
           aria-hidden="true"
-          style={imageFocus ? ({ ...desktopProps.style, "--hero-image-focus": imageFocus } as React.CSSProperties) : desktopProps.style}
+          style={
+            {
+              ...desktopProps.style,
+              ...(imageFocus ? { "--hero-image-focus": imageFocus } : {}),
+              ...(mobileImageFocus ? { "--hero-mobile-image-focus": mobileImageFocus } : {}),
+            } as React.CSSProperties
+          }
         />
       </picture>
       <div className={`project-hero-content${isVisible ? " is-visible" : ""}`}>

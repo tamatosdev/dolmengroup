@@ -1837,10 +1837,15 @@ a.about-button {
   width: 100%;
 }
 
+/* A wide, short strip of the photo (as in the design), anchored at the bottom so the
+   Dolmen Mall sign stays in view and the dark base runs into the footer. */
 .footer-image {
+  aspect-ratio: 1920 / 420;
   display: block;
   height: auto;
+  min-height: 150px;
   object-fit: cover;
+  object-position: 50% 100%;
   width: 100%;
 }
 
@@ -4920,6 +4925,37 @@ h2#about-title {
 /* Portrait screens (phones, upright tablets) show only a narrow slice of the wide
    contact banner (it has no mobile version): aim it at the Dolmen Mall sign.
    Project pages swap in a tall mobile banner instead (ProjectHero mobileImage). */
+/* ProjectHero strongShade: a deeper fade behind the text and a stronger even tint. */
+.project-hero.is-strong-shade::after {
+  background:
+    linear-gradient(
+      180deg,
+      rgb(0 0 0 / 35%) 0%,
+      rgb(0 0 0 / 0%) 22%,
+      rgb(0 0 0 / 10%) 45%,
+      rgb(0 0 0 / 65%) 100%
+    ),
+    rgb(0 0 0 / 22%);
+}
+
+@media (min-aspect-ratio: 1001/1000) {
+  .project-hero.is-light-right.is-strong-shade::after {
+    background: linear-gradient(180deg, rgb(0 0 0 / 35%) 0%, rgb(0 0 0 / 0%) 22%), rgb(0 0 0 / 22%);
+  }
+
+  .project-hero.is-light-right.is-strong-shade::before {
+    background: linear-gradient(180deg, rgb(0 0 0 / 0%) 40%, rgb(0 0 0 / 65%) 100%);
+    mask-image: linear-gradient(90deg, #000 60%, rgb(0 0 0 / 45%) 100%);
+  }
+}
+
+/* ProjectHero mobileImageFocus: moves the crop of the tall mobile banner on phones. */
+@media (max-aspect-ratio: 1/1) {
+  .project-hero-image {
+    object-position: var(--hero-mobile-image-focus, 50% 50%);
+  }
+}
+
 /* Landscape screens crop the top and bottom of a 16:9 banner; pages whose photo has
    its subject at the top (a shop sign) move the crop with ProjectHero imageFocus. */
 @media (min-aspect-ratio: 1001/1000) {
