@@ -9,6 +9,7 @@ import gallery3 from "../../../assets/Dolmen City Islamabad page/web/slider/Open
 import gallery4 from "../../../assets/Dolmen City Islamabad page/web/slider/Premium Corporate Offices.jpg";
 import gallery5 from "../../../assets/Dolmen City Islamabad page/web/slider/Private Recreational Club.jpg";
 import gallery6 from "../../../assets/Dolmen City Islamabad page/web/slider/Community Mosque.jpg";
+import FutureMarquee from "../future-marquee";
 import ProjectGallery from "../project-gallery";
 import ProjectHero from "../project-hero";
 import ProjectIntro from "../project-intro";
@@ -79,6 +80,7 @@ export default function DolmenCityIslamabadPage() {
           { src: gallery6, title: "Community Mosque" },
         ]}
       />
+      <FutureMarquee />
       <SiteFooter />
       <ScrollReveal />
     </div>
