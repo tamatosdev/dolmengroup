@@ -4897,6 +4897,10 @@ h2#about-title {
     background: linear-gradient(180deg, rgb(0 0 0 / 30%) 0%, rgb(0 0 0 / 0%) 22%);
   }
 
+  .project-hero.is-light-right.is-tinted::after {
+    background: linear-gradient(180deg, rgb(0 0 0 / 30%) 0%, rgb(0 0 0 / 0%) 22%), rgb(0 0 0 / 18%);
+  }
+
   .project-hero.is-light-right::before {
     background: linear-gradient(180deg, rgb(0 0 0 / 0%) 55%, rgb(0 0 0 / 45%) 100%);
     content: "";

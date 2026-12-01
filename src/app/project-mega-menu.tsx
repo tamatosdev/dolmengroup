@@ -16,7 +16,8 @@ import executiveTower from "../../assets/executive-tower-new.jpg";
 import corporateOfficeBlock from "../../assets/corporate-office-new.jpg";
 import groveResidency from "../../assets/grove-new.jpg";
 import harbourFront from "../../assets/harbour-front-new.jpg";
-import dolmenResidencesIslamabad from "../../assets/Dolmen Residencies Islamabad/web/hero.jpg";
+// Tilt-shift blurred card, like grove-new.jpg.
+import dolmenResidencesIslamabad from "../../assets/dolmen-residences-islamabad-new.jpg";
 import { acquireMegaLock, releaseMegaLock } from "./mega-menu-lock";
 import { SHOW_DOLMEN_CITY_ISLAMABAD } from "./project-visibility";
 import { useIsClient } from "./use-is-client";

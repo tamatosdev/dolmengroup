@@ -9,6 +9,7 @@ import gallery3 from "../../../assets/Dolmen Residencies Islamabad/web/slider/Re
 import gallery4 from "../../../assets/Dolmen Residencies Islamabad/web/slider/Elevated Terrace Garden.jpg";
 import gallery5 from "../../../assets/Dolmen Residencies Islamabad/web/slider/Curated Public Spaces.jpg";
 import gallery6 from "../../../assets/Dolmen Residencies Islamabad/web/slider/Steps Turn into Memories.jpg";
+import FutureMarquee from "../future-marquee";
 import ProjectGallery from "../project-gallery";
 import ProjectHero from "../project-hero";
 import ProjectIntro from "../project-intro";
@@ -39,6 +40,8 @@ export default function DolmenResidencesIslamabadPage() {
         imageFocus="50% 0%"
         // Lighter shadow at the bottom right, so the people standing there show.
         lightShadeRight
+        // Light overlay over the whole banner, like the other project heroes.
+        tinted
       />
       <ProjectIntro
         titleLines={["Elevated Urban Living", "in"]}
@@ -79,6 +82,7 @@ export default function DolmenResidencesIslamabadPage() {
           { src: gallery6, title: "Steps Turn into Memories" },
         ]}
       />
+      <FutureMarquee />
       <SiteFooter />
       <ScrollReveal />
     </div>
