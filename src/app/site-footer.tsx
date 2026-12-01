@@ -136,7 +136,10 @@ export default function SiteFooter() {
           <h2>Residences</h2>
           <Link href="/the-grove-residency/">The Grove Residency</Link>
           {SHOW_DOLMEN_CITY_ISLAMABAD ? (
-            <Link href="/dolmen-city-islamabad/">Dolmen City Islamabad</Link>
+            <>
+              <Link href="/dolmen-city-karachi/">Dolmen City Karachi</Link>
+              <Link href="/dolmen-residences-islamabad/">Dolmen Residences Islamabad</Link>
+            </>
           ) : null}
         </div>
 

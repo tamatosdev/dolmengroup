@@ -16,6 +16,7 @@ import executiveTower from "../../assets/executive-tower-new.jpg";
 import corporateOfficeBlock from "../../assets/corporate-office-new.jpg";
 import groveResidency from "../../assets/grove-new.jpg";
 import harbourFront from "../../assets/harbour-front-new.jpg";
+import dolmenResidencesIslamabad from "../../assets/Dolmen Residencies Islamabad/web/hero.jpg";
 import { acquireMegaLock, releaseMegaLock } from "./mega-menu-lock";
 import { SHOW_DOLMEN_CITY_ISLAMABAD } from "./project-visibility";
 import { useIsClient } from "./use-is-client";
@@ -40,15 +41,16 @@ const projects: Project[] = [
     ? [
         {
           category: "RESIDENCES" as const,
-          image: dolmenCityIslamabad,
-          title: "Dolmen City Islamabad",
-          caption: "RESORT STYLE LIVING",
+          image: dolmenResidencesIslamabad,
+          title: "Dolmen Residences Islamabad",
+          caption: "CRAFTED FOR MODERN LIVING",
         } satisfies Project,
       ]
     : []),
 ];
 
 const communityProjects = [
+  { image: dolmenCityKarachi, title: "Dolmen City Karachi", caption: "RESORT STYLE LIVING" },
   ...(SHOW_DOLMEN_CITY_ISLAMABAD
     ? [
         {
@@ -58,7 +60,6 @@ const communityProjects = [
         },
       ]
     : []),
-  { image: dolmenCityKarachi, title: "Dolmen City Karachi", caption: "RESORT STYLE LIVING" },
 ];
 
 const categories: ProjectCategory[] = ["COMMUNITY", "MALLS", "OFFICES", "RESIDENCES"];

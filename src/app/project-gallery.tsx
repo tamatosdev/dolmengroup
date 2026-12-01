@@ -18,10 +18,16 @@ type ProjectGalleryProps = {
   slides: GallerySlide[];
   /** Hide the title overlay (and its dark shade) on the large image. */
   hideCaption?: boolean;
+  /**
+   * Phones only: frame shape and photo position for the large image, e.g.
+   * { aspect: "4 / 3", position: "38% 50%" } to centre a subject that sits
+   * off-centre in the photo. Wider screens are unaffected.
+   */
+  mobileCrop?: { aspect: string; position: string };
 };
 
 /** Project inner page gallery: one large image with its title, every image as a thumbnail. */
-export default function ProjectGallery({ titleLead, highlight, titleTrail, slides, hideCaption = false }: ProjectGalleryProps) {
+export default function ProjectGallery({ titleLead, highlight, titleTrail, slides, hideCaption = false, mobileCrop }: ProjectGalleryProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const activeSlide = slides[activeIndex];
 
@@ -38,7 +44,17 @@ export default function ProjectGallery({ titleLead, highlight, titleTrail, slide
 
       {/* Frame: on desktop the thumbnails overlay the stage; on phones they sit below it. */}
       <div className="project-gallery-frame" data-reveal="scale">
-        <div className={`project-gallery-stage${slides.length === 1 ? " is-single" : ""}`}>
+        <div
+          className={`project-gallery-stage${slides.length === 1 ? " is-single" : ""}`}
+          style={
+            mobileCrop
+              ? ({
+                  "--gallery-mobile-aspect": mobileCrop.aspect,
+                  "--gallery-mobile-position": mobileCrop.position,
+                } as React.CSSProperties)
+              : undefined
+          }
+        >
           {slides.map((slide, index) => (
             <Image
               className={`project-gallery-image${index === activeIndex ? " is-active" : ""}`}

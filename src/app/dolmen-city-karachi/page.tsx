@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import heroImage from "../../../assets/Dolmen City Karachi/hero section updated.jpg";
-import destinationImage from "../../../assets/Dolmen City Karachi/Waterfront Retail & Business  Destination Updated.jpg";
+import destinationImage from "../../../assets/Dolmen City Karachi/web/Waterfront Retail & Business Destination.jpg";
 import heroMobileImage from "../../../assets/Dolmen City Karachi/mobile hero section image updated.jpg";
 import ProjectHero from "../project-hero";
 import ProjectSplitIntro from "../project-split-intro";

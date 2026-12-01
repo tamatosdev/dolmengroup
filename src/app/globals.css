@@ -1170,7 +1170,7 @@ a.about-button {
 
 .project-slides {
   display: grid;
-  gap: 24px;
+  gap: 0;
   padding-bottom: 80px;
 }
 
@@ -1180,7 +1180,9 @@ a.about-button {
   height: 100svh;
   justify-content: center;
   overflow: hidden;
-  position: relative;
+  /* Stacking cards: each slide pins to the top and the next one scrolls up over it. */
+  position: sticky;
+  top: 0;
 }
 
 .project-slide::after {
@@ -4888,6 +4890,24 @@ h2#about-title {
   }
 }
 
+/* ProjectHero lightShadeRight (wide screens): the top fade stays on ::after, and the
+   bottom shadow moves to ::before, faded toward the right edge. */
+@media (min-aspect-ratio: 1001/1000) {
+  .project-hero.is-light-right::after {
+    background: linear-gradient(180deg, rgb(0 0 0 / 30%) 0%, rgb(0 0 0 / 0%) 22%);
+  }
+
+  .project-hero.is-light-right::before {
+    background: linear-gradient(180deg, rgb(0 0 0 / 0%) 55%, rgb(0 0 0 / 45%) 100%);
+    content: "";
+    inset: 0;
+    mask-image: linear-gradient(90deg, #000 60%, rgb(0 0 0 / 30%) 100%);
+    pointer-events: none;
+    position: absolute;
+    z-index: 1;
+  }
+}
+
 .project-hero-image {
   object-fit: cover;
   z-index: 0;
@@ -5291,8 +5311,12 @@ h2#about-title {
   opacity: 1;
 }
 
+/* A light tint over the whole photo, darker behind the caption, so the text reads
+   on bright images too. */
 .project-gallery-shade {
-  background: linear-gradient(20deg, rgb(0 0 0 / 55%) 0%, rgb(0 0 0 / 0%) 45%);
+  background:
+    linear-gradient(20deg, rgb(0 0 0 / 55%) 0%, rgb(0 0 0 / 0%) 50%),
+    rgb(0 0 0 / 20%);
   inset: 0;
   pointer-events: none;
   position: absolute;
@@ -6400,5 +6424,17 @@ h2#about-title {
 
   .group-milestones {
     padding-bottom: 120px;
+  }
+}
+
+/* Phones: optional per-page crop for the large gallery image (ProjectGallery's
+   mobileCrop prop sets these variables). */
+@media (max-width: 640px) {
+  .project-gallery-stage.is-single {
+    aspect-ratio: var(--gallery-mobile-aspect, 3 / 2);
+  }
+
+  .project-gallery-stage .project-gallery-image {
+    object-position: var(--gallery-mobile-position, 50% 50%);
   }
 }
