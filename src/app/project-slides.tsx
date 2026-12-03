@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import groveProjectImage from "../../assets/grove-project-image.jpg";
@@ -11,6 +12,11 @@ type ProjectSlide = {
   title: string;
   /** object-position for the photo, when its subject is not in the middle. */
   imagePosition?: string;
+  /**
+   * object-position on very wide, short windows (wider than 9:4), where the photo
+   * is cropped hard top and bottom; e.g. pin the top edge to keep a subject there.
+   */
+  wideImagePosition?: string;
   /** A little extra shade, for bright, busy photos behind the white title. */
   shaded?: boolean;
 };
@@ -28,6 +34,10 @@ const slides: ProjectSlide[] = [
           // Left of centre so the client's offices (top left) stay in view on phones;
           // vertically centred so wide screens keep both the offices and the mosque.
           imagePosition: "22% 50%",
+          // Windows wider than 9:4 can't show both: keep the offices (just below the
+          // photo's top edge, ~9% down) fully in view and let the bottom crop.
+          // The photo is 1600×899, so its height is 56.19vw; -4.2vw lifts it by ~7.5%.
+          wideImagePosition: "22% -4.2vw",
           shaded: true,
         } satisfies ProjectSlide,
       ]
@@ -46,7 +56,16 @@ export default function ProjectSlides() {
           const href = projectPage(slide.title);
 
           return (
-            <article className={`project-slide${slide.shaded ? " is-shaded" : ""}`} key={slide.title}>
+            <article
+              className={`project-slide${slide.shaded ? " is-shaded" : ""}`}
+              key={slide.title}
+              style={
+                {
+                  ...(slide.imagePosition ? { "--slide-image-position": slide.imagePosition } : {}),
+                  ...(slide.wideImagePosition ? { "--slide-image-position-wide": slide.wideImagePosition } : {}),
+                } as CSSProperties
+              }
+            >
               <Image
                 className="project-slide-background"
                 src={slide.image}
@@ -54,7 +73,6 @@ export default function ProjectSlides() {
                 fill
                 sizes="100vw"
                 priority={index === 0}
-                style={slide.imagePosition ? { objectPosition: slide.imagePosition } : undefined}
               />
               <h3 className="project-slides-title">{slide.title}</h3>
               {href ? (
