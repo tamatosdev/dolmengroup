@@ -6046,10 +6046,11 @@ h2#about-title {
   }
 }
 
+/* Reduce Motion (and some phones' power-saving modes) used to stop the strip
+   completely; the client wants it moving on phones too, so it just runs slower. */
 @media (prefers-reduced-motion: reduce) {
   .group-strip-track {
-    animation: none;
-    transform: translateX(-25%);
+    animation-duration: 120s;
   }
 }
 
@@ -6476,5 +6477,76 @@ h2#about-title {
 
   .project-gallery-stage .project-gallery-image {
     object-position: var(--gallery-mobile-position, 50% 50%);
+  }
+}
+
+/* ---------- Finishing touches (Dec 2026) ---------- */
+
+/* Featured developments: every card is a column and the divider + Explore sit at
+   the bottom, so they line up across cards even when a title or caption wraps. */
+.featured-developments-track .development-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.featured-developments-track .development-card-content {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+
+.featured-developments-track .development-card-content .development-card-explore {
+  margin-top: auto;
+}
+
+/* The divider keeps its old gap above it: the space now goes above the line. */
+.featured-developments-track .development-card-content .development-card-caption {
+  margin-bottom: clamp(16px, 2vw, 28px);
+}
+
+/* Contact banner: text sits low, in the dark fade at the bottom of the photo
+   (same spacing as the project page heroes). */
+.contact-banner-content {
+  bottom: clamp(32px, 3.9vw, 72px);
+}
+
+@media (max-width: 640px) {
+  .contact-banner-content {
+    bottom: 40px;
+  }
+}
+
+.featured-developments-track .development-card-media {
+  flex-shrink: 0;
+}
+
+/* Latest developments: a slightly deeper shade (centre and bottom) on busy photos. */
+.project-slide.is-shaded::after {
+  background:
+    radial-gradient(ellipse at center, rgb(0 0 0 / 18%) 0%, rgb(0 0 0 / 0%) 65%),
+    linear-gradient(180deg, rgb(0 0 0 / 0%) 55%, rgb(0 0 0 / 22%) 100%),
+    rgb(0 0 0 / 24%);
+}
+
+/* Contact banner: each heading line on its own line (as the old <br />). */
+.contact-banner-line {
+  display: block;
+  width: fit-content;
+}
+
+/* Contact banner (desktop): like the project page heroes, the text sits right after
+   the last heading line, its last line on the heading's baseline (ContactBanner
+   measures both), instead of far away at the right edge. */
+@media (min-width: 769px) {
+  .contact-banner-content[data-measured] {
+    --contact-text-gap: clamp(20px, 2.2vw, 44px);
+    display: block;
+  }
+
+  .contact-banner-content[data-measured] p {
+    bottom: var(--contact-text-bottom, 0px);
+    left: calc(var(--contact-last-line) + var(--contact-text-gap));
+    max-width: min(max(300px, 34vw), calc(100% - var(--contact-last-line) - var(--contact-text-gap)));
+    position: absolute;
   }
 }

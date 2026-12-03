@@ -9,7 +9,7 @@ import dolmenMallTariqRoad from "../../assets/dolmenmall-tariqroad-new.jpg";
 import dolmenMallLahore from "../../assets/dolmenmal-lahore-new.jpg";
 import dolmenMallHyderi from "../../assets/dolmenmall-hyderi-new.jpg";
 import dolmenMallClifton from "../../assets/dolmen-mall-cliftan-new.jpg";
-import dolmenCityIslamabad from "../../assets/dolmen-city-islamabad-new.jpg";
+import dolmenCityIslamabad from "../../assets/Dolmen City Islamabad page/web/menu.jpg";
 import dolmenCityKarachi from "../../assets/dolmen-city-karachi-2.jpg";
 import skyTowers from "../../assets/sky-towe-new.jpg";
 import executiveTower from "../../assets/executive-tower-new.jpg";
