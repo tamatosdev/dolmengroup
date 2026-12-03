@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import heroImage from "../../../assets/Dolmen City Islamabad page/web/hero-updated.jpg";
+import heroImage from "../../../assets/Dolmen City Islamabad page/web/hero-updated-2.jpg";
 import heroMobileImage from "../../../assets/Dolmen City Islamabad page/web/hero-mobile-updated.jpg";
 import tallImage from "../../../assets/Dolmen City Islamabad page/web/intro-tall.jpg";
 import wideImage from "../../../assets/Dolmen City Islamabad page/web/intro-wide.jpg";
@@ -37,9 +37,9 @@ export default function DolmenCityIslamabadPage() {
         mobileImage={heroMobileImage}
         // Darker overlay so the text reads clearly over the busy aerial photo.
         strongShade
-        // Wide screens: crop less from the top, so the offices at the top left show
-        // below the header, while the river and mosque at the bottom stay in view.
-        imageFocus="50% 25%"
+        // Wide screens: keep the top edge, so the client's offices (top left) stay in
+        // view under the header, while the mosque and river at the bottom still show.
+        imageFocus="50% 0%"
       />
       <ProjectIntro
         titleLines={["Islamabad’s New", "Luxury"]}

@@ -35,13 +35,13 @@ const milestones: Milestone[] = [
   {
     year: "2025",
     title: "Dolmen Mall Lahore",
-    caption: "A PLACE CALLED HOME",
+    caption: "DESTINATION OF CHOICE",
     image: dolmenMallLahore,
   },
   {
     year: "2020",
     title: "Sky Towers",
-    caption: "DESTINATION OF CHOICE",
+    caption: "ELEVATED BUSINESS, REDEFINED",
     image: skyTowers,
   },
   {
@@ -53,7 +53,7 @@ const milestones: Milestone[] = [
   {
     year: "2011",
     title: "Dolmen Mall Clifton",
-    caption: "REVOLUTIONIZING RETAIL EXPERIENCE",
+    caption: "REVOLUTIONIZING SHOPPING EXPERIENCE",
     image: dolmenMallClifton,
   },
   {

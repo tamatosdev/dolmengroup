@@ -5,7 +5,7 @@ import type { CSSProperties, PointerEvent as ReactPointerEvent } from "react";
 import { useEffect, useRef, useState } from "react";
 import arrowRight from "../../assets/arrow-right.svg";
 import corporateOfficeBlock from "../../assets/Featured Project/Corporate Office Block.jpg";
-import dolmenCityIslamabad from "../../assets/Development Project/Dolmen City Islamabad.jpg";
+import dolmenCityIslamabad from "../../assets/Dolmen City Islamabad page/web/card.jpg";
 import dolmenResidencesIslamabad from "../../assets/Dolmen Residencies Islamabad/web/hero.jpg";
 import dolmenMallHyderi from "../../assets/Featured Project/Dolmen Mall Hyderi.jpg";
 import dolmenMallClifton from "../../assets/Featured Project/Dolmen Mall Clifton.jpg";
@@ -28,7 +28,7 @@ type Development = {
 const developments: Development[] = [
   ...(SHOW_DOLMEN_CITY_ISLAMABAD
     ? ([
-        { image: dolmenCityIslamabad, title: "Dolmen City Islamabad", caption: "A PLACE CALLED HOME" },
+        { image: dolmenCityIslamabad, title: "Dolmen City Islamabad", caption: "RESORT STYLE LIVING" },
         { image: dolmenResidencesIslamabad, title: "Dolmen Residences Islamabad", caption: "CRAFTED FOR MODERN LIVING" },
       ] satisfies Development[])
     : []),
