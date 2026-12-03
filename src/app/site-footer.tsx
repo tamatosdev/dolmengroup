@@ -142,6 +142,7 @@ export default function SiteFooter() {
             {SHOW_DOLMEN_CITY_ISLAMABAD ? (
               <>
                 <Link href="/dolmen-city-karachi/">Dolmen City Karachi</Link>
+                <Link href="/dolmen-city-islamabad/">Dolmen City Islamabad</Link>
                 <Link href="/dolmen-residences-islamabad/">Dolmen Residences Islamabad</Link>
               </>
             ) : null}
