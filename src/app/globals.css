@@ -1195,7 +1195,14 @@ a.about-button {
 
 .project-slide-background {
   object-fit: cover;
-  object-position: center;
+  /* ProjectSlides imagePosition / wideImagePosition set these per slide. */
+  object-position: var(--slide-image-position, center);
+}
+
+@media (min-aspect-ratio: 9/4) {
+  .project-slide-background {
+    object-position: var(--slide-image-position-wide, var(--slide-image-position, center));
+  }
 }
 
 .project-slides-title {
