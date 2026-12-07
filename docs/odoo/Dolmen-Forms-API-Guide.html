@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dolmen Group Website Forms API: Complete Guide</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm 18mm 16mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; font-size: 10.5pt; line-height: 1.5; color: #1d1d1f; margin: 0; }
+  h1 { font-size: 24pt; margin: 0 0 4px; letter-spacing: -0.3px; }
+  h2 { font-size: 15pt; margin: 26px 0 8px; padding-bottom: 5px; border-bottom: 2px solid #111; break-after: avoid; }
+  h3 { font-size: 12pt; margin: 18px 0 6px; break-after: avoid; }
+  p { margin: 6px 0; }
+  .subtitle { font-size: 12pt; color: #555; margin: 0 0 18px; }
+  .cover { border-bottom: 4px solid #111; padding-bottom: 14px; margin-bottom: 14px; }
+  .meta td { padding: 2px 14px 2px 0; border: none; font-size: 10pt; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0 12px; font-size: 9.5pt; break-inside: avoid; }
+  tr { break-inside: avoid; }
+  th, td { border: 1px solid #d0d0d5; padding: 5px 7px; text-align: left; vertical-align: top; }
+  th { background: #f1f1f4; font-weight: 600; }
+  code { font-family: Consolas, "Courier New", monospace; font-size: 9pt; background: #f1f1f4; padding: 1px 4px; border-radius: 3px; }
+  pre { font-family: Consolas, "Courier New", monospace; font-size: 8.6pt; background: #f6f6f8; border: 1px solid #e0e0e5; border-left: 3px solid #111; padding: 8px 10px; white-space: pre-wrap; word-break: break-word; margin: 6px 0 12px; break-inside: avoid; }
+  pre code { background: none; padding: 0; }
+  ol, ul { margin: 6px 0 10px; padding-left: 22px; }
+  li { margin: 3px 0; }
+  .note { background: #fff8e1; border: 1px solid #f0d98a; border-radius: 4px; padding: 8px 10px; margin: 10px 0; break-inside: avoid; }
+  .tip { background: #eef6ff; border: 1px solid #b9d6f5; border-radius: 4px; padding: 8px 10px; margin: 10px 0; break-inside: avoid; }
+  .flow { display: flex; gap: 6px; align-items: stretch; margin: 10px 0 14px; }
+  .flow div { flex: 1; border: 1px solid #c8c8cf; border-radius: 4px; padding: 7px; font-size: 9pt; text-align: center; background: #fafafa; }
+  .flow b { display: block; font-size: 9.5pt; margin-bottom: 2px; }
+  .arrow { flex: 0 0 auto !important; border: none !important; background: none !important; align-self: center; font-size: 14pt; padding: 0 !important; }
+  .toc ol { columns: 2; column-gap: 30px; }
+  .page-break { break-before: page; }
+  .small { font-size: 9pt; color: #555; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <h1>Dolmen Group Website Forms API</h1>
+  <p class="subtitle">Complete guide: sending website form submissions to Odoo</p>
+  <table class="meta">
+    <tr><td><b>Forms</b></td><td>Contact Form, Career Form, Newsletter Form</td></tr>
+    <tr><td><b>API URL (live)</b></td><td><code>https://dolmengroup.com/mail/send.php</code></td></tr>
+    <tr><td><b>Odoo version</b></td><td>Odoo 17 or later (webhooks)</td></tr>
+    <tr><td><b>Version</b></td><td>1.0, December 2026</td></tr>
+  </table>
+</div>
+
+<div class="toc">
+<b>Contents</b>
+<ol>
+  <li>Overview: how it works</li>
+  <li>Quick start checklist</li>
+  <li>API reference</li>
+  <li>Contact Form</li>
+  <li>Career Form</li>
+  <li>Newsletter Form</li>
+  <li>Dry run (safe test mode)</li>
+  <li>Errors</li>
+  <li>The JSON Odoo receives</li>
+  <li>Odoo setup, step by step</li>
+  <li>Testing with Postman, step by step</li>
+  <li>Going live, step by step</li>
+  <li>Behaviour and limits</li>
+  <li>Troubleshooting</li>
+</ol>
+</div>
+
+<h2>1. Overview: how it works</h2>
+<p>The Dolmen Group website has three forms. When a visitor submits any of them, the website API does two things:
+it <b>emails</b> the submission to <code>info@dolmengroup.com</code> (as before), and it <b>sends the submission to Odoo</b>
+as JSON, through one Odoo webhook per form.</p>
+
+<div class="flow">
+  <div><b>1. Visitor</b>fills a form on dolmengroup.com and clicks Submit</div>
+  <div class="arrow">→</div>
+  <div><b>2. Website API</b><code>/mail/send.php</code> checks every field</div>
+  <div class="arrow">→</div>
+  <div><b>3. Email</b>sent to info@dolmengroup.com</div>
+  <div class="arrow">→</div>
+  <div><b>4. Odoo</b>webhook receives the JSON and creates the record</div>
+</div>
+
+<table>
+  <tr><th>Form</th><th>Where on the website</th><th><code>form_name</code></th><th><code>form_type</code></th><th>Suggested Odoo record</th></tr>
+  <tr><td>Contact</td><td>Homepage and <code>/contact/</code></td><td><code>Contact Form</code></td><td><code>contact</code></td><td>CRM Lead (<code>crm.lead</code>)</td></tr>
+  <tr><td>Career</td><td><code>/career/</code></td><td><code>Career Form</code></td><td><code>career</code></td><td>Recruitment Applicant (<code>hr.applicant</code>) with the CV attached</td></tr>
+  <tr><td>Newsletter</td><td>Footer of every page</td><td><code>Newsletter Form</code></td><td><code>newsletter</code></td><td>Email Marketing contact (<code>mailing.contact</code>)</td></tr>
+</table>
+
+<h2>2. Quick start checklist</h2>
+<table>
+  <tr><th>#</th><th>Step</th><th>Who</th><th>Section</th></tr>
+  <tr><td>1</td><td>Create three Automation Rules with the trigger "On webhook" in Odoo, one per form</td><td>Odoo team</td><td>10</td></tr>
+  <tr><td>2</td><td>Test each webhook URL with the Postman sample payloads and check the records appear</td><td>Odoo team</td><td>11</td></tr>
+  <tr><td>3</td><td>Send the three webhook URLs privately to the website team</td><td>Odoo team</td><td>12</td></tr>
+  <tr><td>4</td><td>Add the URLs to the website server configuration</td><td>Website team</td><td>12</td></tr>
+  <tr><td>5</td><td>Submit each form once on the live website and confirm it arrives in Odoo</td><td>Both</td><td>12</td></tr>
+</table>
+
+<h2>3. API reference</h2>
+<table>
+  <tr><th style="width:28%">Item</th><th>Value</th></tr>
+  <tr><td>Live URL</td><td><code>https://dolmengroup.com/mail/send.php</code></td></tr>
+  <tr><td>Local URL (testing)</td><td><code>http://localhost:8080/mail/send.php</code></td></tr>
+  <tr><td>Method</td><td><code>POST</code> (<code>OPTIONS</code> is answered for browser CORS checks)</td></tr>
+  <tr><td>Authentication</td><td>None. It is a public website form.</td></tr>
+  <tr><td>Which form</td><td>The <code>type</code> field: <code>contact</code>, <code>career</code> or <code>newsletter</code>. Without <code>type</code>, the request is treated as a contact form.</td></tr>
+  <tr><td>Body format</td><td>Contact and Newsletter: JSON (<code>Content-Type: application/json</code>).<br>Career: <code>multipart/form-data</code>, because it carries the CV file.</td></tr>
+  <tr><td>Response</td><td>Always JSON. Success: <code>{"ok": true, "message": "..."}</code>. Error: <code>{"ok": false, "error": "..."}</code>.</td></tr>
+  <tr><td>Optional header</td><td><code>X-Dry-Run: 1</code> (or <code>?dry_run=1</code> in the URL) = test mode: validates and returns the Odoo JSON, sends nothing. See section 7.</td></tr>
+</table>
+
+<h2>4. Contact Form</h2>
+<p><b>Request:</b> <code>POST /mail/send.php</code>, header <code>Content-Type: application/json</code></p>
+<table>
+  <tr><th>Field</th><th>Type</th><th>Required</th><th>Notes</th></tr>
+  <tr><td><code>type</code></td><td>string</td><td>yes</td><td><code>contact</code></td></tr>
+  <tr><td><code>name</code></td><td>string</td><td>yes</td><td>Visitor's name</td></tr>
+  <tr><td><code>phone</code></td><td>string</td><td>yes</td><td>As typed, for example <code>+92 300 1234567</code></td></tr>
+  <tr><td><code>email</code></td><td>string</td><td>yes</td><td>Must be a valid email address</td></tr>
+  <tr><td><code>enquiry</code></td><td>string</td><td>no*</td><td>One of: <code>Shopping Mall (Retail Outlets)</code>, <code>Shopping Mall (Activation, Carts &amp; Kiosks)</code>, <code>Commercial Offices</code>, <code>Residential Project</code>, <code>General Queries</code></td></tr>
+  <tr><td><code>message</code></td><td>string</td><td>yes</td><td>Free text</td></tr>
+  <tr><td><code>consent</code></td><td>boolean</td><td>yes</td><td>Must be <code>true</code> (Privacy Policy and Terms of Service)</td></tr>
+</table>
+<p class="small">* The website form always sends an enquiry type.</p>
+<pre><code>{
+  "type": "contact",
+  "name": "Ali Khan",
+  "phone": "+92 300 1234567",
+  "email": "ali.khan@example.com",
+  "enquiry": "Commercial Offices",
+  "message": "I would like to know about office space availability.",
+  "consent": true
+}</code></pre>
+<p><b>Success response (HTTP 200):</b></p>
+<pre><code>{ "ok": true, "message": "Message sent successfully." }</code></pre>
+
+<h2>5. Career Form</h2>
+<p><b>Request:</b> <code>POST /mail/send.php</code>, body <code>multipart/form-data</code></p>
+<table>
+  <tr><th>Key</th><th>Kind</th><th>Required</th><th>Notes</th></tr>
+  <tr><td><code>type</code></td><td>text</td><td>yes</td><td><code>career</code></td></tr>
+  <tr><td><code>name</code></td><td>text</td><td>yes</td><td>Applicant's full name</td></tr>
+  <tr><td><code>phone</code></td><td>text</td><td>yes</td><td></td></tr>
+  <tr><td><code>email</code></td><td>text</td><td>yes</td><td>Must be a valid email address</td></tr>
+  <tr><td><code>location</code></td><td>text</td><td>no*</td><td>One of: <code>Karachi</code>, <code>Lahore</code>, <code>Islamabad</code></td></tr>
+  <tr><td><code>category</code></td><td>text</td><td>no*</td><td>The position. One of: <code>HR &amp; Talent</code>, <code>Finance &amp; Accounts</code>, <code>Real Estate &amp; Leasing</code>, <code>Mall Operations</code>, <code>Architecture &amp; Design</code>, <code>Project Management</code>, <code>Marketing &amp; PR</code></td></tr>
+  <tr><td><code>coverLetter</code></td><td>text</td><td>no</td><td>Up to 1,000 characters</td></tr>
+  <tr><td><code>consent</code></td><td>text</td><td>yes</td><td><code>1</code> (Privacy Policy and Recruitment Terms)</td></tr>
+  <tr><td><code>resume</code></td><td><b>file</b></td><td>yes</td><td>The CV: PDF, DOC or DOCX, at most 5 MB</td></tr>
+</table>
+<p class="small">* The website form always sends a location and a category.</p>
+<p><b>Example with curl:</b></p>
+<pre><code>curl -X POST https://dolmengroup.com/mail/send.php \
+  -F "type=career" -F "name=Sara Ahmed" -F "phone=+92 321 7654321" \
+  -F "email=sara.ahmed@example.com" -F "location=Karachi" \
+  -F "category=Marketing &amp; PR" -F "coverLetter=Five years in brand marketing." \
+  -F "consent=1" -F "resume=@sample-cv.pdf;type=application/pdf"</code></pre>
+<p><b>Success response (HTTP 200):</b></p>
+<pre><code>{ "ok": true, "message": "Application sent successfully." }</code></pre>
+<p>The email to info@ has the CV attached. Odoo receives the CV as base64 in <code>resume_base64</code>.</p>
+
+<h2>6. Newsletter Form</h2>
+<p><b>Request:</b> <code>POST /mail/send.php</code>, header <code>Content-Type: application/json</code></p>
+<table>
+  <tr><th>Field</th><th>Type</th><th>Required</th><th>Notes</th></tr>
+  <tr><td><code>type</code></td><td>string</td><td>yes</td><td><code>newsletter</code></td></tr>
+  <tr><td><code>email</code></td><td>string</td><td>yes</td><td>Must be a valid email address</td></tr>
+</table>
+<pre><code>{ "type": "newsletter", "email": "ali.khan@example.com" }</code></pre>
+<p><b>Success response (HTTP 200):</b></p>
+<pre><code>{ "ok": true, "message": "Subscribed successfully." }</code></pre>
+
+<h2>7. Dry run (safe test mode)</h2>
+<p>Add the header <code>X-Dry-Run: 1</code> to any request (or add <code>?dry_run=1</code> to the URL). The API checks the
+request exactly as normal, then returns the JSON it <b>would</b> send to Odoo. <b>No email is sent and Odoo is not called</b>,
+so this is safe to use even on the live website.</p>
+<pre><code>{
+  "ok": true,
+  "dry_run": true,
+  "message": "Dry run: nothing was emailed or sent to Odoo.",
+  "odoo_webhook_configured": true,
+  "odoo_payload": {
+    "form_name": "Contact Form",
+    "form_type": "contact",
+    "source": "Dolmen Group website",
+    "page_url": "",
+    "submitted_at": "2026-12-07T15:30:00+05:00",
+    "name": "Ali Khan",
+    "phone": "+92 300 1234567",
+    "email": "ali.khan@example.com",
+    "enquiry_type": "Commercial Offices",
+    "message": "I would like to know about office space availability.",
+    "consent": true,
+    "consent_text": "Agreed to the Privacy Policy and Terms of Service"
+  }
+}</code></pre>
+<ul>
+  <li><code>odoo_webhook_configured</code> is <code>true</code> once that form's Odoo URL is set on the server.</li>
+  <li>For the Career Form, <code>resume_base64</code> is shortened in the dry-run response so it stays readable. A real submission sends the whole file.</li>
+</ul>
+
+<h2>8. Errors</h2>
+<p>Every error returns <code>{"ok": false, "error": "&lt;message&gt;"}</code>. The website shows the same message to the visitor.</p>
+<table>
+  <tr><th style="width:9%">HTTP</th><th style="width:46%">Error message</th><th>Cause</th></tr>
+  <tr><td>400</td><td><code>Please fill in all required fields.</code></td><td>A required field is missing or empty, or the body is empty</td></tr>
+  <tr><td>400</td><td><code>Please enter a valid email address.</code></td><td><code>email</code> is not a valid address</td></tr>
+  <tr><td>400</td><td><code>Please agree to the Privacy Policy and Terms of Service.</code></td><td>Contact: <code>consent</code> missing or false</td></tr>
+  <tr><td>400</td><td><code>Please agree to the Privacy Policy and Recruitment Terms.</code></td><td>Career: <code>consent</code> missing</td></tr>
+  <tr><td>400</td><td><code>Please upload your CV.</code></td><td>Career: no <code>resume</code> file</td></tr>
+  <tr><td>400</td><td><code>Please upload your CV as a PDF, DOC or DOCX file.</code></td><td>Career: wrong file type</td></tr>
+  <tr><td>400</td><td><code>Your CV must be 5 MB or smaller.</code></td><td>Career: file too large</td></tr>
+  <tr><td>400</td><td><code>Your CV could not be uploaded. Please try again.</code></td><td>Career: the upload failed</td></tr>
+  <tr><td>405</td><td><code>Method not allowed</code></td><td>The request was not a POST</td></tr>
+  <tr><td>500</td><td>(mail server message)</td><td>The email could not be sent</td></tr>
+</table>
+
+<h2>9. The JSON Odoo receives</h2>
+<p>The website sends <code>POST &lt;webhook URL&gt;</code> with <code>Content-Type: application/json</code>. In Odoo the JSON is available
+as the variable <code>payload</code>. A few names differ from the API request:</p>
+<table>
+  <tr><th>Sent to the API</th><th>Received by Odoo</th></tr>
+  <tr><td><code>enquiry</code></td><td><code>enquiry_type</code></td></tr>
+  <tr><td><code>category</code></td><td><code>position</code></td></tr>
+  <tr><td><code>coverLetter</code></td><td><code>cover_letter</code></td></tr>
+  <tr><td><code>consent</code></td><td><code>consent</code> (always <code>true</code>) and <code>consent_text</code></td></tr>
+  <tr><td><code>resume</code> (file)</td><td><code>resume_filename</code>, <code>resume_mimetype</code>, <code>resume_size_bytes</code>, <code>resume_base64</code></td></tr>
+</table>
+
+<h3>Fields in every payload</h3>
+<table>
+  <tr><th>Field</th><th>Example</th><th>Notes</th></tr>
+  <tr><td><code>form_name</code></td><td><code>Contact Form</code></td><td><code>Contact Form</code>, <code>Career Form</code> or <code>Newsletter Form</code></td></tr>
+  <tr><td><code>form_type</code></td><td><code>contact</code></td><td><code>contact</code>, <code>career</code> or <code>newsletter</code></td></tr>
+  <tr><td><code>source</code></td><td><code>Dolmen Group website</code></td><td>Always the same</td></tr>
+  <tr><td><code>page_url</code></td><td><code>https://dolmengroup.com/contact/</code></td><td>The page the form was on. Empty if the browser didn't send it.</td></tr>
+  <tr><td><code>submitted_at</code></td><td><code>2026-12-07T15:30:00+05:00</code></td><td>ISO 8601, Pakistan time</td></tr>
+</table>
+
+<h3>Contact Form payload</h3>
+<pre><code>{
+  "form_name": "Contact Form",
+  "form_type": "contact",
+  "source": "Dolmen Group website",
+  "page_url": "https://dolmengroup.com/contact/",
+  "submitted_at": "2026-12-07T15:30:00+05:00",
+  "name": "Ali Khan",
+  "phone": "+92 300 1234567",
+  "email": "ali.khan@example.com",
+  "enquiry_type": "Commercial Offices",
+  "message": "I would like to know about office space availability.",
+  "consent": true,
+  "consent_text": "Agreed to the Privacy Policy and Terms of Service"
+}</code></pre>
+
+<h3>Career Form payload</h3>
+<pre><code>{
+  "form_name": "Career Form",
+  "form_type": "career",
+  "source": "Dolmen Group website",
+  "page_url": "https://dolmengroup.com/career/",
+  "submitted_at": "2026-12-07T15:30:00+05:00",
+  "name": "Sara Ahmed",
+  "phone": "+92 321 7654321",
+  "email": "sara.ahmed@example.com",
+  "location": "Karachi",
+  "position": "Marketing &amp; PR",
+  "cover_letter": "I have five years of experience in brand marketing.",
+  "consent": true,
+  "consent_text": "Agreed to the Privacy Policy and Recruitment Terms",
+  "resume_filename": "Sara Ahmed CV.pdf",
+  "resume_mimetype": "application/pdf",
+  "resume_size_bytes": 193,
+  "resume_base64": "JVBERi0xLjQKMSAwIG9iajw8L1R5cGUvQ2F0YWxvZy9QYWdlcyAyIDAgUj4+..."
+}</code></pre>
+<p class="small"><code>cover_letter</code> is <code>""</code> if left empty. <code>resume_mimetype</code> is <code>application/pdf</code>, <code>application/msword</code> or
+<code>application/vnd.openxmlformats-officedocument.wordprocessingml.document</code>. <code>resume_base64</code> is the whole file, base64-encoded, without a <code>data:</code> prefix.</p>
+
+<h3>Newsletter Form payload</h3>
+<pre><code>{
+  "form_name": "Newsletter Form",
+  "form_type": "newsletter",
+  "source": "Dolmen Group website",
+  "page_url": "https://dolmengroup.com/",
+  "submitted_at": "2026-12-07T15:30:00+05:00",
+  "email": "ali.khan@example.com"
+}</code></pre>
+
+<h2>10. Odoo setup, step by step</h2>
+<p>Webhooks need <b>Odoo 17 or later</b> (Odoo Online, Odoo.sh or on-premise). The apps used are CRM, Recruitment and Email Marketing.
+Repeat these steps three times, once for each form.</p>
+<ol>
+  <li>Turn on <b>developer mode</b>: Settings → scroll down → <i>Activate the developer mode</i>.</li>
+  <li>Go to <b>Settings → Technical → Automation → Automation Rules</b> and click <b>New</b>.</li>
+  <li><b>Name:</b> for example <i>Website – Contact Form</i>.</li>
+  <li><b>Model:</b> <i>Lead/Opportunity</i> for the Contact Form, <i>Applicant</i> for the Career Form, <i>Mailing Contact</i> for the Newsletter Form.</li>
+  <li><b>Trigger:</b> <i>On webhook</i>. Odoo shows the webhook <b>URL</b>. Copy it.</li>
+  <li>Under <b>Actions To Do</b>, add an action of type <b>Execute Code</b> and paste the code for that form (below).</li>
+  <li><b>Save</b>. Then test it with Postman (section 11).</li>
+</ol>
+<div class="note"><b>Keep the URLs private.</b> Each webhook URL contains a secret token. Anyone with the URL can create records, so share it only with the website team, privately.</div>
+<div class="note">The code below uses standard Odoo field names. Field names can differ between Odoo versions and installed apps (for example, <code>hr.applicant</code> changed in Odoo 18). Check them against your database and adjust if needed.</div>
+
+<h3>Code: Contact Form → CRM Lead</h3>
+<pre><code>env['crm.lead'].create({
+    'name': 'Website enquiry - %s' % (payload.get('enquiry_type') or 'General'),
+    'type': 'lead',
+    'contact_name': payload.get('name'),
+    'email_from': payload.get('email'),
+    'phone': payload.get('phone'),
+    'description': payload.get('message'),
+})</code></pre>
+
+<h3>Code: Career Form → Applicant (with CV)</h3>
+<pre><code>applicant = env['hr.applicant'].create({
+    'name': '%s - %s' % (payload.get('position'), payload.get('name')),
+    'partner_name': payload.get('name'),
+    'email_from': payload.get('email'),
+    'partner_phone': payload.get('phone'),
+    'description': 'Location: %s\nPosition: %s\n\n%s' % (
+        payload.get('location'), payload.get('position'), payload.get('cover_letter') or ''),
+})
+if payload.get('resume_base64'):
+    env['ir.attachment'].create({
+        'name': payload.get('resume_filename'),
+        'datas': payload.get('resume_base64'),
+        'mimetype': payload.get('resume_mimetype'),
+        'res_model': 'hr.applicant',
+        'res_id': applicant.id,
+    })</code></pre>
+
+<h3>Code: Newsletter Form → Mailing contact</h3>
+<pre><code>mailing_list = env['mailing.list'].search([('name', '=', 'Website Newsletter')], limit=1) \
+    or env['mailing.list'].create({'name': 'Website Newsletter'})
+contact = env['mailing.contact'].search([('email', '=', payload.get('email'))], limit=1)
+if contact:
+    contact.write({'list_ids': [(4, mailing_list.id)]})
+else:
+    env['mailing.contact'].create({'email': payload.get('email'), 'list_ids': [(4, mailing_list.id)]})</code></pre>
+
+<h2>11. Testing with Postman, step by step</h2>
+<p>These files come with this guide:</p>
+<table>
+  <tr><th>File</th><th>What it is</th></tr>
+  <tr><td><code>Dolmen-Forms-Odoo.postman_collection.json</code></td><td>All requests. Folder 1: the website API (three forms and a validation example). Folder 2: sample payloads sent straight to the Odoo webhooks.</td></tr>
+  <tr><td><code>Dolmen-Live.postman_environment.json</code></td><td>Uses <code>https://dolmengroup.com</code></td></tr>
+  <tr><td><code>Dolmen-Local.postman_environment.json</code></td><td>Uses <code>http://localhost:8080</code> (website team's local test server)</td></tr>
+  <tr><td><code>sample-cv.pdf</code></td><td>A small CV file for the Career Form</td></tr>
+</table>
+
+<h3>A. Import</h3>
+<ol>
+  <li>Open Postman and click <b>Import</b> (top left).</li>
+  <li>Drag in the collection file and the environment files, then click <b>Import</b>.</li>
+  <li>In the top right, choose the environment: <b>Dolmen – Live</b> (or <b>Dolmen – Local</b>).</li>
+</ol>
+
+<h3>B. Test the Odoo webhooks (Odoo team)</h3>
+<ol>
+  <li>Open the environment (eye icon, then <b>Edit</b>) and paste your three URLs into <code>odoo_contact_webhook</code>, <code>odoo_career_webhook</code> and <code>odoo_newsletter_webhook</code>. Save.</li>
+  <li>Open folder <b>2. Odoo webhooks</b> and send each request.</li>
+  <li>Check Odoo: a new lead, a new applicant with the CV attached, and a contact in the <i>Website Newsletter</i> list.</li>
+</ol>
+
+<h3>C. Test the website API</h3>
+<ol>
+  <li>Open folder <b>1. Website form API</b>.</li>
+  <li>Keep <code>dry_run</code> = <code>1</code> to see the exact Odoo JSON without sending anything.</li>
+  <li><b>Contact Form</b> and <b>Newsletter Form</b>: click <b>Send</b>. The body is already filled in (Body → raw → JSON).</li>
+  <li><b>Career Form</b>: open <b>Body → form-data</b>, click the <code>resume</code> row, choose <b>Select files</b> and pick <code>sample-cv.pdf</code>, then <b>Send</b>.</li>
+  <li>For a real end-to-end test, set <code>dry_run</code> = <code>0</code> and send again. The email goes to info@ and the record appears in Odoo.</li>
+</ol>
+
+<div class="tip"><b>Making a request by hand?</b> For Contact and Newsletter, set <b>Body → raw → JSON</b> and paste the JSON from sections 4 and 6.
+For Career, use <b>Body → form-data</b> with the keys from section 5, and set the <code>resume</code> key's type to <b>File</b>.
+An empty body returns <code>400 Please fill in all required fields.</code></div>
+
+<h2>12. Going live, step by step</h2>
+<ol>
+  <li><b>Odoo team:</b> finish section 10 and test with section 11 B.</li>
+  <li><b>Odoo team:</b> send the three webhook URLs (contact, career, newsletter) privately to the website team.</li>
+  <li><b>Website team:</b> on the web server, create or edit <code>public_html/mail/config.local.php</code>:
+<pre><code>&lt;?php
+return [
+  'odoo_webhooks' =&gt; [
+    'contact'    =&gt; 'https://YOUR-ODOO.odoo.com/web/hook/...',
+    'career'     =&gt; 'https://YOUR-ODOO.odoo.com/web/hook/...',
+    'newsletter' =&gt; 'https://YOUR-ODOO.odoo.com/web/hook/...',
+  ],
+];</code></pre>
+  This file is not in git and is not overwritten when a new website build is uploaded. A form with no URL is emailed only.</li>
+  <li><b>Website team:</b> send a dry run for each form on the live URL. <code>odoo_webhook_configured</code> should be <code>true</code> for all three.</li>
+  <li><b>Both:</b> submit each form once on the live website and confirm the email arrives and the record appears in Odoo.</li>
+</ol>
+
+<h2>13. Behaviour and limits</h2>
+<table>
+  <tr><th style="width:28%">Topic</th><th>Behaviour</th></tr>
+  <tr><td>Order</td><td>Validate → send email → send to Odoo → reply to the visitor.</td></tr>
+  <tr><td>Odoo down or returns an error</td><td>The visitor still sees the success message, because the email went out. The failure is written to the server's PHP error log. It is not retried, so the email is the backup.</td></tr>
+  <tr><td>Duplicates</td><td>An identical submission within 2 minutes (double click, resubmit) returns success but is emailed and sent to Odoo only once.</td></tr>
+  <tr><td>Odoo timeout</td><td>The website waits up to 20 seconds for Odoo.</td></tr>
+  <tr><td>CV</td><td>PDF, DOC or DOCX, up to 5 MB. Sent to Odoo as base64.</td></tr>
+  <tr><td>Cover letter</td><td>Up to 1,000 characters.</td></tr>
+  <tr><td>Time zone</td><td><code>submitted_at</code> is Pakistan time (<code>+05:00</code>).</td></tr>
+</table>
+
+<h2>14. Troubleshooting</h2>
+<table>
+  <tr><th style="width:36%">Problem</th><th>What to check</th></tr>
+  <tr><td><code>400 Please fill in all required fields.</code> in Postman</td><td>The body is empty or a required field is missing. Contact/Newsletter need <b>raw → JSON</b>; Career needs <b>form-data</b>.</td></tr>
+  <tr><td>Career Form: <code>Please upload your CV.</code></td><td>The <code>resume</code> key must be of type <b>File</b>, with a file selected.</td></tr>
+  <tr><td>Dry run shows <code>odoo_webhook_configured: false</code></td><td>The URL for that form is not in <code>config.local.php</code> on the server, or the key name is wrong (<code>contact</code>, <code>career</code>, <code>newsletter</code>).</td></tr>
+  <tr><td>Email arrives but nothing in Odoo</td><td>Check the server's PHP error log for <code>Dolmen Odoo webhook (...) failed</code>. In Odoo, check the Automation Rule is active and its code runs (send the Postman sample from folder 2).</td></tr>
+  <tr><td>Odoo error about a field name</td><td>Field names vary between Odoo versions. Adjust the Execute Code to your database (see the note in section 10).</td></tr>
+  <tr><td>Large CVs rejected on the live site</td><td>The web server's PHP <code>upload_max_filesize</code> and <code>post_max_size</code> must allow at least 6 MB and 8 MB.</td></tr>
+</table>
+
+</body>
+</html>
