@@ -13,4 +13,10 @@ return [
   'smtp_secure' => 'tls', // ssl (port 465) | tls (port 587, STARTTLS)
   'smtp_user' => 'info@dolmengroup.com',
   'smtp_pass' => 'YOUR_EMAIL_PASSWORD_HERE',
+  // Odoo webhook URLs from the client (one per form). Leave a form '' to skip it.
+  'odoo_webhooks' => [
+    'contact' => 'https://YOUR-ODOO.odoo.com/web/hook/CONTACT-TOKEN',
+    'career' => 'https://YOUR-ODOO.odoo.com/web/hook/CAREER-TOKEN',
+    'newsletter' => 'https://YOUR-ODOO.odoo.com/web/hook/NEWSLETTER-TOKEN',
+  ],
 ];
