@@ -1,0 +1,308 @@
+{
+  "info": {
+    "name": "Dolmen Group – Website Forms → Odoo",
+    "description": "Folder 1 calls the website's form API. With X-Dry-Run: 1 it returns the exact JSON that is sent to Odoo and sends nothing; set dry_run to 0 to really submit (email + Odoo).\nFolder 2 sends sample payloads straight to the Odoo webhooks, to test the Odoo side before the website is connected.\nSee ODOO-INTEGRATION.md for every field.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "https://dolmengroup.com"
+    },
+    {
+      "key": "dry_run",
+      "value": "1"
+    },
+    {
+      "key": "odoo_contact_webhook",
+      "value": "https://YOUR-ODOO.odoo.com/web/hook/CONTACT-TOKEN"
+    },
+    {
+      "key": "odoo_career_webhook",
+      "value": "https://YOUR-ODOO.odoo.com/web/hook/CAREER-TOKEN"
+    },
+    {
+      "key": "odoo_newsletter_webhook",
+      "value": "https://YOUR-ODOO.odoo.com/web/hook/NEWSLETTER-TOKEN"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Website form API (dolmengroup.com)",
+      "item": [
+        {
+          "name": "Contact Form",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Dry-Run",
+                "value": "{{dry_run}}",
+                "description": "1 = only return the Odoo payload (nothing sent). 0 = really email it and send it to Odoo."
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/mail/send.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "mail",
+                "send.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"contact\",\n  \"name\": \"Ali Khan\",\n  \"phone\": \"+92 300 1234567\",\n  \"email\": \"ali.khan@example.com\",\n  \"enquiry\": \"Commercial Offices\",\n  \"message\": \"I would like to know about office space availability at The Harbour Front.\",\n  \"consent\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Fields: name*, phone*, email*, enquiry (one of: Shopping Mall (Retail Outlets) | Shopping Mall (Activation, Carts & Kiosks) | Commercial Offices | Residential Project | General Queries), message*, consent* (true)."
+          }
+        },
+        {
+          "name": "Career Form (with CV file)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Dry-Run",
+                "value": "{{dry_run}}",
+                "description": "1 = only return the Odoo payload (nothing sent). 0 = really email it and send it to Odoo."
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/mail/send.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "mail",
+                "send.php"
+              ]
+            },
+            "description": "multipart/form-data. Pick a PDF/DOC/DOCX (max 5 MB) for 'resume' – sample-cv.pdf is included. location: Karachi | Lahore | Islamabad. category: HR & Talent | Finance & Accounts | Real Estate & Leasing | Mall Operations | Architecture & Design | Project Management | Marketing & PR.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "type",
+                  "value": "career",
+                  "type": "text"
+                },
+                {
+                  "key": "name",
+                  "value": "Sara Ahmed",
+                  "type": "text"
+                },
+                {
+                  "key": "phone",
+                  "value": "+92 321 7654321",
+                  "type": "text"
+                },
+                {
+                  "key": "email",
+                  "value": "sara.ahmed@example.com",
+                  "type": "text"
+                },
+                {
+                  "key": "location",
+                  "value": "Karachi",
+                  "type": "text"
+                },
+                {
+                  "key": "category",
+                  "value": "Marketing & PR",
+                  "type": "text"
+                },
+                {
+                  "key": "coverLetter",
+                  "value": "I have five years of experience in brand marketing for retail destinations.",
+                  "type": "text"
+                },
+                {
+                  "key": "consent",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "resume",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Newsletter Form",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Dry-Run",
+                "value": "{{dry_run}}",
+                "description": "1 = only return the Odoo payload (nothing sent). 0 = really email it and send it to Odoo."
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/mail/send.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "mail",
+                "send.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"newsletter\",\n  \"email\": \"ali.khan@example.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Fields: email*."
+          }
+        },
+        {
+          "name": "Validation example – Contact without consent (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Dry-Run",
+                "value": "{{dry_run}}",
+                "description": "1 = only return the Odoo payload (nothing sent). 0 = really email it and send it to Odoo."
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/mail/send.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "mail",
+                "send.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"contact\",\n  \"name\": \"Ali Khan\",\n  \"phone\": \"+92 300 1234567\",\n  \"email\": \"ali.khan@example.com\",\n  \"enquiry\": \"Commercial Offices\",\n  \"message\": \"I would like to know about office space availability at The Harbour Front.\",\n  \"consent\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Expected: HTTP 400 {\"ok\":false,\"error\":\"Please agree to the Privacy Policy and Terms of Service.\"}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Odoo webhooks (sample payloads the website sends)",
+      "item": [
+        {
+          "name": "Contact Form → Odoo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{odoo_contact_webhook}}",
+              "host": [
+                "{{odoo_contact_webhook}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"form_name\": \"Contact Form\",\n  \"form_type\": \"contact\",\n  \"source\": \"Dolmen Group website\",\n  \"page_url\": \"https://dolmengroup.com/contact/\",\n  \"submitted_at\": \"2026-12-07T15:30:00+05:00\",\n  \"name\": \"Ali Khan\",\n  \"phone\": \"+92 300 1234567\",\n  \"email\": \"ali.khan@example.com\",\n  \"enquiry_type\": \"Commercial Offices\",\n  \"message\": \"I would like to know about office space availability at The Harbour Front.\",\n  \"consent\": true,\n  \"consent_text\": \"Agreed to the Privacy Policy and Terms of Service\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Career Form → Odoo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{odoo_career_webhook}}",
+              "host": [
+                "{{odoo_career_webhook}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"form_name\": \"Career Form\",\n  \"form_type\": \"career\",\n  \"source\": \"Dolmen Group website\",\n  \"page_url\": \"https://dolmengroup.com/career/\",\n  \"submitted_at\": \"2026-12-07T15:30:00+05:00\",\n  \"name\": \"Sara Ahmed\",\n  \"phone\": \"+92 321 7654321\",\n  \"email\": \"sara.ahmed@example.com\",\n  \"location\": \"Karachi\",\n  \"position\": \"Marketing & PR\",\n  \"cover_letter\": \"I have five years of experience in brand marketing for retail destinations.\",\n  \"consent\": true,\n  \"consent_text\": \"Agreed to the Privacy Policy and Recruitment Terms\",\n  \"resume_filename\": \"Sara Ahmed CV.pdf\",\n  \"resume_mimetype\": \"application/pdf\",\n  \"resume_size_bytes\": 193,\n  \"resume_base64\": \"JVBERi0xLjQKMSAwIG9iajw8L1R5cGUvQ2F0YWxvZy9QYWdlcyAyIDAgUj4+ZW5kb2JqCjIgMCBvYmo8PC9UeXBlL1BhZ2VzL0tpZHNbMyAwIFJdL0NvdW50IDE+PmVuZG9iagozIDAgb2JqPDwvVHlwZS9QYWdlL1BhcmVudCAyIDAgUi9NZWRpYUJveFswIDAgMjAwIDEwMF0+PmVuZG9iagp0cmFpbGVyPDwvUm9vdCAxIDAgUj4+CiUlRU9GCg==\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "resume_base64 holds a tiny one-page sample PDF."
+          }
+        },
+        {
+          "name": "Newsletter Form → Odoo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{odoo_newsletter_webhook}}",
+              "host": [
+                "{{odoo_newsletter_webhook}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"form_name\": \"Newsletter Form\",\n  \"form_type\": \"newsletter\",\n  \"source\": \"Dolmen Group website\",\n  \"page_url\": \"https://dolmengroup.com/\",\n  \"submitted_at\": \"2026-12-07T15:30:00+05:00\",\n  \"email\": \"ali.khan@example.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -2,7 +2,10 @@
 header('Content-Type: application/json; charset=utf-8');
 header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Methods: POST, OPTIONS');
-header('Access-Control-Allow-Headers: Content-Type');
+header('Access-Control-Allow-Headers: Content-Type, X-Dry-Run');
+
+// Submission times (emails and Odoo payloads) in Pakistan time.
+date_default_timezone_set('Asia/Karachi');
 
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
   http_response_code(204);
@@ -181,6 +184,15 @@ function send_server_mail(array $config, string $subject, string $body, string $
 }
 
 function send_mail(array $config, string $subject, string $body, string $replyTo = '', ?array $attachment = null): void {
+  // Local testing only (config.local.php): write the email to a file instead of sending it.
+  if (($config['mail_mode'] ?? 'send') === 'log') {
+    $entry = '==== ' . date('c') . " ====\nTo: " . $config['to_email'] . "\nSubject: {$subject}\n"
+      . ($attachment ? 'Attachment: ' . $attachment['name'] . ' (' . strlen($attachment['data']) . " bytes)\n" : '')
+      . "\n{$body}\n\n";
+    file_put_contents($config['mail_log_file'] ?? (sys_get_temp_dir() . '/dolmen-mail.log'), $entry, FILE_APPEND);
+    return;
+  }
+
   if (empty($config['smtp_pass'])) {
     send_server_mail($config, $subject, $body, $replyTo, $attachment);
     return;
@@ -223,6 +235,109 @@ function claim_submission(array $fields): ?string {
   return $path;
 }
 
+/** Fields every Odoo payload starts with: which form, when, and from which page. */
+function odoo_meta(string $formType, string $formName): array {
+  $referer = isset($_SERVER['HTTP_REFERER']) ? clean_line((string) $_SERVER['HTTP_REFERER']) : '';
+
+  return [
+    'form_name' => $formName,
+    'form_type' => $formType,
+    'source' => 'Dolmen Group website',
+    'page_url' => filter_var($referer, FILTER_VALIDATE_URL) ? $referer : '',
+    'submitted_at' => date('c'),
+  ];
+}
+
+/**
+ * Dry run (header "X-Dry-Run: 1" or ?dry_run=1): validate as usual, then return the
+ * JSON that would go to Odoo and send nothing (no email, no Odoo, no duplicate lock).
+ */
+function is_dry_run(): bool {
+  $header = $_SERVER['HTTP_X_DRY_RUN'] ?? '';
+  $query = $_GET['dry_run'] ?? '';
+
+  return in_array(strtolower((string) $header), ['1', 'true', 'yes'], true)
+    || in_array(strtolower((string) $query), ['1', 'true', 'yes'], true);
+}
+
+function respond_dry_run(array $config, string $formType, array $payload): void {
+  if (isset($payload['resume_base64'])) {
+    // Keep the response readable: show the start of the file data and its full length.
+    $payload['resume_base64'] = substr($payload['resume_base64'], 0, 60) . '…';
+  }
+
+  echo json_encode([
+    'ok' => true,
+    'dry_run' => true,
+    'message' => 'Dry run: nothing was emailed or sent to Odoo.',
+    'odoo_webhook_configured' => !empty($config['odoo_webhooks'][$formType]),
+    'odoo_payload' => $payload,
+  ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+  exit;
+}
+
+/**
+ * POST the submission to the form's Odoo webhook. Never throws: if Odoo is down or
+ * not configured, the visitor's submission still succeeds (it was emailed) and the
+ * failure goes to the server's PHP error log.
+ */
+function send_to_odoo(array $config, string $formType, array $payload): void {
+  $url = trim((string) ($config['odoo_webhooks'][$formType] ?? ''));
+  if ($url === '') {
+    return;
+  }
+
+  $json = json_encode($payload, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+  $timeout = (int) ($config['odoo_timeout'] ?? 20);
+  $status = 0;
+  $error = '';
+
+  try {
+    if (function_exists('curl_init')) {
+      $curl = curl_init($url);
+      curl_setopt_array($curl, [
+        CURLOPT_POST => true,
+        CURLOPT_POSTFIELDS => $json,
+        CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'Accept: application/json'],
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_TIMEOUT => $timeout,
+        CURLOPT_CONNECTTIMEOUT => 10,
+      ]);
+      $response = curl_exec($curl);
+      $status = (int) curl_getinfo($curl, CURLINFO_HTTP_CODE);
+      if ($response === false) {
+        $error = curl_error($curl);
+      }
+      // No curl_close(): it does nothing since PHP 8 and is deprecated in 8.5.
+    } else {
+      $context = stream_context_create(['http' => [
+        'method' => 'POST',
+        'header' => "Content-Type: application/json\r\nAccept: application/json\r\n",
+        'content' => $json,
+        'timeout' => $timeout,
+        'ignore_errors' => true,
+      ]]);
+      $response = @file_get_contents($url, false, $context);
+      // $http_response_header is deprecated in PHP 8.5; use its replacement when present.
+      $responseHeaders = function_exists('http_get_last_response_headers')
+        ? http_get_last_response_headers()
+        : ($http_response_header ?? null);
+      if (isset($responseHeaders[0]) && preg_match('/\s(\d{3})(\s|$)/', $responseHeaders[0], $match)) {
+        $status = (int) $match[1];
+      }
+      if ($response === false) {
+        $error = 'request failed';
+      }
+    }
+  } catch (Throwable $exception) {
+    $error = $exception->getMessage();
+  }
+
+  if ($status < 200 || $status >= 300) {
+    error_log(sprintf('Dolmen Odoo webhook (%s) failed: HTTP %d %s', $formType, $status, $error));
+  }
+}
+
 $lockPath = null;
 
 try {
@@ -230,6 +345,14 @@ try {
     $email = isset($data['email']) ? trim((string) $data['email']) : '';
     if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
       respond_error('Please enter a valid email address.');
+    }
+
+    $odooPayload = odoo_meta('newsletter', 'Newsletter Form') + [
+      'email' => $email,
+    ];
+
+    if (is_dry_run()) {
+      respond_dry_run($config, 'newsletter', $odooPayload);
     }
 
     $lockPath = claim_submission(['newsletter', $email]);
@@ -243,6 +366,7 @@ try {
     // No Reply-To: a free-mail Reply-To on a message From our own domain is
     // scored as spoofing (FREEMAIL_FORGED_REPLYTO) and gets filtered.
     send_mail($config, $subject, $body);
+    send_to_odoo($config, 'newsletter', $odooPayload);
 
     echo json_encode(['ok' => true, 'message' => 'Subscribed successfully.']);
     exit;
@@ -296,15 +420,34 @@ try {
       respond_error('Your CV could not be read. Please try again.');
     }
 
+    $safeName = trim((string) preg_replace('/[^A-Za-z0-9 ._-]/', '', pathinfo((string) $file['name'], PATHINFO_FILENAME)));
+    if ($safeName === '') {
+      $safeName = 'CV';
+    }
+
+    $odooPayload = odoo_meta('career', 'Career Form') + [
+      'name' => $name,
+      'phone' => $phone,
+      'email' => $email,
+      'location' => $location,
+      'position' => $category,
+      'cover_letter' => $coverLetter,
+      'consent' => true,
+      'consent_text' => 'Agreed to the Privacy Policy and Recruitment Terms',
+      'resume_filename' => $safeName . '.' . $extension,
+      'resume_mimetype' => $allowedTypes[$extension],
+      'resume_size_bytes' => strlen($fileData),
+      'resume_base64' => base64_encode($fileData),
+    ];
+
+    if (is_dry_run()) {
+      respond_dry_run($config, 'career', $odooPayload);
+    }
+
     $lockPath = claim_submission(['career', $name, $phone, $email, $location, $category, sha1($fileData)]);
     if ($lockPath === null) {
       echo json_encode(['ok' => true, 'message' => 'Application sent successfully.']);
       exit;
-    }
-
-    $safeName = trim((string) preg_replace('/[^A-Za-z0-9 ._-]/', '', pathinfo((string) $file['name'], PATHINFO_FILENAME)));
-    if ($safeName === '') {
-      $safeName = 'CV';
     }
 
     $subject = 'Career application' . ($category !== '' ? " — {$category}" : '') . ($location !== '' ? " ({$location})" : '');
@@ -325,6 +468,7 @@ try {
       'type' => $allowedTypes[$extension],
       'data' => $fileData,
     ]);
+    send_to_odoo($config, 'career', $odooPayload);
 
     echo json_encode(['ok' => true, 'message' => 'Application sent successfully.']);
     exit;
@@ -348,6 +492,20 @@ try {
     respond_error('Please agree to the Privacy Policy and Terms of Service.');
   }
 
+  $odooPayload = odoo_meta('contact', 'Contact Form') + [
+    'name' => $name,
+    'phone' => $phone,
+    'email' => $email,
+    'enquiry_type' => $enquiry,
+    'message' => $message,
+    'consent' => true,
+    'consent_text' => 'Agreed to the Privacy Policy and Terms of Service',
+  ];
+
+  if (is_dry_run()) {
+    respond_dry_run($config, 'contact', $odooPayload);
+  }
+
   $lockPath = claim_submission(['contact', $name, $phone, $email, $enquiry, $message]);
   if ($lockPath === null) {
     echo json_encode(['ok' => true, 'message' => 'Message sent successfully.']);
@@ -367,6 +525,7 @@ try {
 
   // Visitor email is in the body, not Reply-To (see newsletter note above).
   send_mail($config, $subject, $body);
+  send_to_odoo($config, 'contact', $odooPayload);
 
   echo json_encode(['ok' => true, 'message' => 'Message sent successfully.']);
 } catch (Throwable $error) {

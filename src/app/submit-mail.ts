@@ -21,7 +21,9 @@ export type MailResult = {
   error?: string;
 };
 
-const MAIL_ENDPOINT = "/mail/send.php";
+// `next dev` can't run PHP, so locally .env.development.local points this at the
+// local PHP API (dev/local-api). `next build` ignores that file: live uses /mail/send.php.
+const MAIL_ENDPOINT = process.env.NEXT_PUBLIC_MAIL_ENDPOINT || "/mail/send.php";
 
 // Requests in flight, keyed by body, so a double click or Enter+click
 // can't send the same submission twice.
