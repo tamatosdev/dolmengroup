@@ -1,17 +1,16 @@
 import type { Metadata } from "next";
-import heroImage from "../../../assets/career page/hero scetion image.png";
-import heroMobileImage from "../../../assets/career page/mobile hero section image.jpg";
+import type { ReactNode } from "react";
+import { getCareerPage, toMetadata, type CareerPage as CareerPageContent } from "../../sanity/pages";
 import CareerApply from "../career-apply";
+import { BrushText, toLines } from "../heading";
 import ProjectHero from "../project-hero";
 import ScrollReveal from "../scroll-reveal";
 import SiteFooter from "../site-footer";
 import SiteHeader from "../site-header";
 
-export const metadata: Metadata = {
-  title: "Careers | Dolmen Group",
-  description:
-    "Discover rewarding opportunities across Pakistan’s premier retail and commercial destinations. Grow your career with a legacy of excellence.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return toMetadata((await getCareerPage()).seo);
+}
 
 function BuildingIcon() {
   return (
@@ -33,51 +32,38 @@ function BriefcaseIcon() {
   );
 }
 
-const careerAreas = [
-  {
-    icon: <BuildingIcon />,
-    title: "Real Estate & Development",
-    text: "Shape premier architectural landmarks, manage large-scale construction projects and lead urban development initiatives from vision to completion.",
-  },
-  {
-    icon: <BriefcaseIcon />,
-    title: "Corporate & Retail Management",
-    text: "Drive operational excellence across our flagship retail centers, leasing operations, marketing, finance and corporate strategy.",
-  },
-];
+const icons: Record<CareerPageContent["areas"][number]["icon"], ReactNode> = {
+  building: <BuildingIcon />,
+  briefcase: <BriefcaseIcon />,
+};
 
-export default function CareerPage() {
+export default async function CareerPage() {
+  const { hero, discoverHeading, discoverText, areas, locations, positions, formImage, formMobileImage } =
+    await getCareerPage();
+
   return (
     <div className="site-shell" id="top">
       <SiteHeader />
-      <ProjectHero
-        category="Careers"
-        titleLines={["Build your Future", "with us"]}
-        description="Discover rewarding opportunities across Pakistan’s premier retail and commercial destinations. Grow your career with a legacy of excellence."
-        image={heroImage}
-        mobileImage={heroMobileImage}
-        // Keep the heads in view below the header on wide screens.
-        imageFocus="50% 0%"
+      <ProjectHero {...hero} />
+      <CareerApply
+        locations={locations}
+        positions={positions}
+        formImage={formImage}
+        formMobileImage={formMobileImage}
       />
-      <CareerApply />
       <section className="career-discover" aria-labelledby="career-discover-title">
         <div className="career-discover-intro" data-reveal>
           <h2 id="career-discover-title">
-            Discover Your Next
-            <br />
-            Career Chapter
+            <BrushText heading={{ text: discoverHeading }} />
           </h2>
-          <p>
-            Join Pakistan’s leading real estate development and asset management organization. Dolmen Group offers
-            dynamic career pathways across commercial, residential and retail developments. We empower driven
-            professionals to lead transformative projects, grow within an innovative workplace and shape the
-            benchmark of urban living.
-          </p>
+          {toLines(discoverText).map((paragraph) => (
+            <p key={paragraph}>{paragraph}</p>
+          ))}
         </div>
         <div className="career-discover-areas">
-          {careerAreas.map((area) => (
-            <article className="career-discover-area" key={area.title} data-reveal>
-              <span className="career-discover-icon">{area.icon}</span>
+          {areas.map((area) => (
+            <article className="career-discover-area" key={area.key} data-reveal>
+              <span className="career-discover-icon">{icons[area.icon]}</span>
               <h3>{area.title}</h3>
               <p>{area.text}</p>
             </article>

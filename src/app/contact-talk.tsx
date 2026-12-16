@@ -1,19 +1,8 @@
-"use client";
-
 import Image from "next/image";
-import { FormEvent, useEffect, useState } from "react";
-import arrowDown from "../../assets/arrow-down.svg";
-import arrowRight from "../../assets/arrow-right.svg";
-import contactSectionImage from "../../assets/contact-section-imge.jpg";
-import { submitMail } from "./submit-mail";
-
-const enquiryOptions = [
-  "Shopping Mall (Retail Outlets)",
-  "Shopping Mall (Activation, Carts & Kiosks)",
-  "Commercial Offices",
-  "Residential Project",
-  "General Queries",
-];
+import { getContactPage } from "../sanity/pages";
+import { getSiteSettings } from "../sanity/site";
+import ContactForm from "./contact-form";
+import { BrushText } from "./heading";
 
 function MailIcon() {
   return (
@@ -60,161 +49,30 @@ function PinIcon() {
   );
 }
 
-function ContactForm() {
-  const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
-  const [feedback, setFeedback] = useState("");
-
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const form = event.currentTarget;
-    const formData = new FormData(form);
-
-    if (formData.get("consent") !== "yes") {
-      setStatus("error");
-      setFeedback("Please agree to the Privacy Policy and Terms of Service.");
-      return;
-    }
-
-    setStatus("loading");
-    setFeedback("");
-
-    const result = await submitMail({
-      type: "contact",
-      name: String(formData.get("name") || ""),
-      phone: String(formData.get("phone") || ""),
-      email: String(formData.get("email") || ""),
-      enquiry: String(formData.get("enquiry") || ""),
-      message: String(formData.get("message") || ""),
-      consent: true,
-    });
-
-    if (!result.ok) {
-      setStatus("error");
-      setFeedback(result.error || "Something went wrong. Please try again.");
-      return;
-    }
-
-    setStatus("success");
-    setFeedback(result.message || "Message sent successfully.");
-    form.reset();
-  };
-
-  return (
-    <form className="contact-talk-form" onSubmit={handleSubmit} noValidate>
-      <div className="contact-talk-form-row">
-        <label className="contact-talk-field">
-          <span>Name *</span>
-          <input
-            type="text"
-            name="name"
-            placeholder="Insert your name"
-            required
-            autoComplete="name"
-            suppressHydrationWarning
-          />
-        </label>
-        <label className="contact-talk-field">
-          <span>Phone Number *</span>
-          <input
-            type="tel"
-            name="phone"
-            placeholder="+92 333 000-0000"
-            required
-            autoComplete="tel"
-            suppressHydrationWarning
-          />
-        </label>
-      </div>
-
-      <label className="contact-talk-field">
-        <span>Email *</span>
-        <input
-          type="email"
-          name="email"
-          placeholder="myemail@email.com"
-          required
-          autoComplete="email"
-          suppressHydrationWarning
-        />
-      </label>
-
-      <label className="contact-talk-field contact-talk-select">
-        <span>What is your enquiry about?</span>
-        <select name="enquiry" defaultValue={enquiryOptions[0]} required suppressHydrationWarning>
-          {enquiryOptions.map((option) => (
-            <option key={option} value={option}>
-              {option}
-            </option>
-          ))}
-        </select>
-        <Image className="contact-talk-select-arrow" src={arrowDown} alt="" aria-hidden="true" />
-      </label>
-
-      <label className="contact-talk-field">
-        <span>Message *</span>
-        <textarea
-          name="message"
-          placeholder="Type your message..."
-          rows={6}
-          required
-          suppressHydrationWarning
-        />
-      </label>
-
-      <label className="contact-talk-consent">
-        <input type="checkbox" name="consent" value="yes" required suppressHydrationWarning />
-        <span>
-          I agree to the <a href="#privacy-policy">Privacy Policy</a> and{" "}
-          <a href="#terms-of-service">Terms of Service</a>, and consent to my information being used to
-          respond to my inquiry.
-        </span>
-      </label>
-
-      <button className="contact-talk-submit" type="submit" disabled={status === "loading"}>
-        {status === "loading" ? "Sending..." : "Send Message"}
-        <Image src={arrowRight} alt="" aria-hidden="true" />
-      </button>
-
-      {feedback ? (
-        <p className={`contact-talk-feedback is-${status}`} role="status">
-          {feedback}
-        </p>
-      ) : null}
-    </form>
-  );
-}
-
-export default function ContactTalk() {
-  // Mount form after hydration so password-manager extensions cannot alter SSR HTML.
-  const [formReady, setFormReady] = useState(false);
-
-  useEffect(() => {
-    setFormReady(true);
-  }, []);
+export default async function ContactTalk() {
+  const [{ email, phone, address, officeImage }, { formHeading, formText, enquiries }] = await Promise.all([
+    getSiteSettings(),
+    getContactPage(),
+  ]);
 
   return (
     <section className="contact-talk" id="contact" aria-labelledby="talk-to-us-title">
       <div className="contact-talk-info">
         <h2 id="talk-to-us-title">
-          Creating places that
-          <br />
-          shape the way cities live
+          <BrushText heading={{ text: formHeading }} />
         </h2>
-        <p className="contact-talk-intro">
-          Whether you&apos;re looking to connect, explore opportunities, discuss partnerships or simply
-          learn more, get in touch with our team and we will be happy to assist.
-        </p>
+        <p className="contact-talk-intro">{formText}</p>
 
         <div className="contact-talk-details">
           <div className="contact-talk-detail">
             <h3>Contact</h3>
-            <a href="mailto:info@dolmengroup.com">
+            <a href={`mailto:${email}`}>
               <MailIcon />
-              info@dolmengroup.com
+              {email}
             </a>
-            <a href="tel:+92(21)35296062">
+            <a href={`tel:${phone.replace(/\s/g, "")}`}>
               <PhoneIcon />
-              +92 (21) 35296062
+              {phone}
             </a>
           </div>
 
@@ -222,16 +80,14 @@ export default function ContactTalk() {
             <h3>Address</h3>
             <p>
               <PinIcon />
-              <span>
-                Head Office, 17th Floor, The Harbour Front, Dolmen City, HC-3, Block 4 Clifton, Karachi.
-              </span>
+              <span>{address}</span>
             </p>
           </div>
         </div>
 
         <div className="contact-talk-map">
           <Image
-            src={contactSectionImage}
+            src={officeImage.src}
             alt="Dolmen Group head office location"
             fill
             sizes="(max-width: 1024px) 100vw, 50vw"
@@ -239,7 +95,7 @@ export default function ContactTalk() {
         </div>
       </div>
 
-      {formReady ? <ContactForm /> : <div className="contact-talk-form" aria-hidden="true" />}
+      <ContactForm enquiries={enquiries} />
     </section>
   );
 }

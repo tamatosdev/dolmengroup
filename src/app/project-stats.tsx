@@ -1,12 +1,8 @@
-type ProjectStat = {
-  value: string;
-  title: string;
-  text: string;
-};
+import type { Stat } from "../sanity/pages";
 
 type ProjectStatsProps = {
   label: string;
-  stats: ProjectStat[];
+  stats: Stat[];
 };
 
 /** Project inner page key figures, one bordered cell per stat. */
@@ -17,7 +13,7 @@ export default function ProjectStats({ label, stats }: ProjectStatsProps) {
         {stats.map((stat, index) => (
           <article
             className="project-stat"
-            key={stat.title}
+            key={stat.key}
             data-reveal
             style={{ "--reveal-delay": `${index * 120}ms` } as React.CSSProperties}
           >

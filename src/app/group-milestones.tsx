@@ -1,90 +1,18 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import type { CSSProperties, PointerEvent as ReactPointerEvent } from "react";
 import { useEffect, useRef, useState } from "react";
 import arrowRight from "../../assets/arrow-right.svg";
-import brush from "../../assets/brush.svg";
-import groveResidency from "../../assets/Our group page/web/card-1.jpg";
-import dolmenMallLahore from "../../assets/Our group page/web/card-3.jpg";
-import skyTowers from "../../assets/Our group page/web/card-4.jpg";
-import corporateOfficeBlock from "../../assets/Our group page/web/card-5.jpg";
-import dolmenMallClifton from "../../assets/Our group page/web/card-6.jpg";
-import dolmenMallHyderi from "../../assets/Our group page/web/card-7.jpg";
-import harbourFront from "../../assets/Our group page/web/card-8.jpg";
-import executiveTower from "../../assets/Our group page/web/card-9.jpg";
-import dolmenMallTariqRoad from "../../assets/Our group page/web/card-10.jpg";
-import { projectHref } from "./project-pages";
-
-type Milestone = {
-  year: string;
-  title: string;
-  caption: string;
-  image: typeof groveResidency;
-};
-
-/** Newest first, as in the design. */
-const milestones: Milestone[] = [
-  {
-    year: "2026",
-    title: "Grove Residency",
-    caption: "A PLACE CALLED HOME",
-    image: groveResidency,
-  },
-  {
-    year: "2025",
-    title: "Dolmen Mall Lahore",
-    caption: "DESTINATION OF CHOICE",
-    image: dolmenMallLahore,
-  },
-  {
-    year: "2020",
-    title: "Sky Towers",
-    caption: "ELEVATED BUSINESS, REDEFINED",
-    image: skyTowers,
-  },
-  {
-    year: "2015",
-    title: "Corporate Office Block",
-    caption: "PRESTIGE IN EVERY DETAIL",
-    image: corporateOfficeBlock,
-  },
-  {
-    year: "2011",
-    title: "Dolmen Mall Clifton",
-    caption: "REVOLUTIONIZING SHOPPING EXPERIENCE",
-    image: dolmenMallClifton,
-  },
-  {
-    year: "2008",
-    title: "Dolmen Mall Hyderi",
-    caption: "YOUR NEIGHBORHOOD MALL",
-    image: dolmenMallHyderi,
-  },
-  {
-    year: "2008",
-    title: "The Harbour Front",
-    caption: "WHERE BUSINESS MEETS THE SEA",
-    image: harbourFront,
-  },
-  {
-    year: "2006",
-    title: "Executive Tower",
-    caption: "THE ADDRESS OF DISTINCTION",
-    image: executiveTower,
-  },
-  {
-    year: "2001",
-    title: "Dolmen Mall Tariq Road",
-    caption: "AT THE HEART OF KARACHI",
-    image: dolmenMallTariqRoad,
-  },
-];
+import type { BrushHeading, Milestone } from "../sanity/pages";
+import { BrushText } from "./heading";
+import SmartLink from "./smart-link";
 
 const DRAG_THRESHOLD = 60;
 
-export default function GroupMilestones() {
+type GroupMilestonesProps = { heading: BrushHeading; milestones: Milestone[] };
+
+export default function GroupMilestones({ heading, milestones }: GroupMilestonesProps) {
   const [active, setActive] = useState(0);
   const [dragOffset, setDragOffset] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
@@ -172,11 +100,7 @@ export default function GroupMilestones() {
   return (
     <section className="group-milestones" aria-labelledby="group-milestones-title">
       <h2 className="group-milestones-title" id="group-milestones-title" data-reveal>
-        Milestones that shaped{" "}
-        <span className="project-intro-highlight">
-          Dolmen
-          <Image className="title-brush" src={brush} alt="" aria-hidden="true" />
-        </span>
+        <BrushText heading={heading} />
       </h2>
 
       <div
@@ -191,7 +115,7 @@ export default function GroupMilestones() {
           </span>
           <ol className="group-timeline-years">
             {milestones.map((milestone, index) => (
-              <li key={milestone.title}>
+              <li key={milestone.key}>
                 <button
                   className={`group-timeline-year${index <= active ? " is-reached" : ""}${index === active ? " is-active" : ""}`}
                   type="button"
@@ -245,16 +169,16 @@ export default function GroupMilestones() {
               return (
                 <div
                   className={`group-milestone-slide${isActive ? " is-active" : ""}`}
-                  key={milestone.title}
+                  key={milestone.key}
                   aria-hidden={!isActive}
                 >
                   <div className="group-milestone-text">
                     <h3>{milestone.title}</h3>
                     <p>{milestone.caption}</p>
                   </div>
-                  <Link
+                  <SmartLink
                     className="group-milestone-media"
-                    href={projectHref(milestone.title)}
+                    href={milestone.link}
                     draggable={false}
                     tabIndex={isActive ? 0 : -1}
                     aria-label={`${milestone.title} (${milestone.year})`}
@@ -272,7 +196,7 @@ export default function GroupMilestones() {
                       sizes="(max-width: 768px) 84vw, 54vw"
                       draggable={false}
                     />
-                  </Link>
+                  </SmartLink>
                 </div>
               );
             })}

@@ -2,9 +2,9 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import darkLogo from "../../assets/dark-Logo.png";
+import type { SanityImage } from "../sanity/image";
 
-export default function SiteLoader() {
+export default function SiteLoader({ logo }: { logo: SanityImage }) {
   const [progress, setProgress] = useState(8);
   const [isComplete, setIsComplete] = useState(false);
 
@@ -81,7 +81,7 @@ export default function SiteLoader() {
 
   return (
     <div className={`site-loader${isComplete ? " is-complete" : ""}`} aria-hidden="true">
-      <Image className="site-loader-logo" src={darkLogo} alt="" priority />
+      <Image className="site-loader-logo" src={logo.src} width={logo.width} height={logo.height} alt="" priority />
       <div className="site-loader-track">
         <div className="site-loader-progress" style={{ width: `${progress}%` }} />
       </div>

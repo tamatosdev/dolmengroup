@@ -1,41 +1,29 @@
 "use client";
 
-import { getImageProps, type StaticImageData } from "next/image";
+import { getImageProps } from "next/image";
 import { useEffect, useRef, useState } from "react";
-
-type ProjectHeroProps = {
-  /** Small label above the title, e.g. "Residence". */
-  category: string;
-  /** Title lines; each entry renders on its own line on desktop. */
-  titleLines: string[];
-  description: string;
-  /** Wide banner for landscape screens (desktop, laptop, landscape tablet). */
-  image: StaticImageData;
-  /** Tall banner (1080 × 2400) for portrait screens (phones, upright tablets). */
-  mobileImage?: StaticImageData;
-  /**
-   * object-position for the wide banner on landscape screens, e.g. "50% 0%" to keep a
-   * shop sign at the top of the photo in view. Portrait screens are unaffected.
-   */
-  imageFocus?: string;
-  /** Adds a light, even dark tint over the whole banner, for bright photos. */
-  tinted?: boolean;
-  /** Fades the bottom shadow toward the right on wide screens, so people standing there stay visible. */
-  lightShadeRight?: boolean;
-  /** A darker overlay, for busy photos where the white text is hard to read. */
-  strongShade?: boolean;
-  /**
-   * object-position for the tall mobile banner on portrait screens, e.g. "50% 0%" to crop
-   * only the bottom on short phones so the top of the photo stays below the header.
-   */
-  mobileImageFocus?: string;
-};
+import type { PageHero } from "../sanity/pages";
+import { toLines } from "./heading";
+import { IMAGE_FOCUS } from "./image-focus";
 
 /** Portrait screens get the tall mobile banner. */
 const MOBILE_MEDIA = "(max-aspect-ratio: 1/1)";
 
-/** Full-screen hero for project inner pages. */
-export default function ProjectHero({ category, titleLines, description, image, mobileImage, imageFocus, tinted, lightShadeRight, strongShade, mobileImageFocus }: ProjectHeroProps) {
+/** Full-screen hero for the project pages and the career page. */
+export default function ProjectHero({
+  category,
+  heading,
+  text,
+  image,
+  mobileImage,
+  imageFocus,
+  mobileImageFocus,
+  tinted,
+  strongShade,
+  lightShadeRight,
+}: PageHero) {
+  const titleLines = toLines(heading);
+
   // Art direction: one <picture>, so each screen downloads only the banner it shows.
   const common = { alt: "", fill: true, sizes: "100vw", loading: "eager", fetchPriority: "high" } as const;
   const { props: desktopProps } = getImageProps({ ...common, src: image });
@@ -106,8 +94,8 @@ export default function ProjectHero({ category, titleLines, description, image, 
           style={
             {
               ...desktopProps.style,
-              ...(imageFocus ? { "--hero-image-focus": imageFocus } : {}),
-              ...(mobileImageFocus ? { "--hero-mobile-image-focus": mobileImageFocus } : {}),
+              ...(imageFocus ? { "--hero-image-focus": IMAGE_FOCUS[imageFocus] } : {}),
+              ...(mobileImageFocus ? { "--hero-mobile-image-focus": IMAGE_FOCUS[mobileImageFocus] } : {}),
             } as React.CSSProperties
           }
         />
@@ -123,7 +111,7 @@ export default function ProjectHero({ category, titleLines, description, image, 
               </span>
             ))}
           </h1>
-          <p>{description}</p>
+          <p>{text}</p>
         </div>
       </div>
     </section>

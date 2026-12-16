@@ -1,14 +1,10 @@
-"use client";
-
 import Image from "next/image";
 import Link from "next/link";
-import { FormEvent, useState } from "react";
-import arrowRight from "../../assets/arrow-right.svg";
 import arrowUp from "../../assets/arrow-up.svg";
-import footerLogo from "../../assets/footer-logo.png";
+import { getFooter, getSiteSettings, type Footer } from "../sanity/site";
 import FutureMarquee from "./future-marquee";
-import { SHOW_DOLMEN_CITY_ISLAMABAD } from "./project-visibility";
-import { submitMail } from "./submit-mail";
+import NewsletterForm from "./newsletter-form";
+import SmartLink from "./smart-link";
 
 function FacebookIcon() {
   return (
@@ -42,147 +38,77 @@ function LinkedInIcon() {
   );
 }
 
-export default function SiteFooter() {
-  const [newsletterStatus, setNewsletterStatus] = useState<"idle" | "loading" | "success" | "error">(
-    "idle",
+function LinkGroup({ heading, links }: Footer["columns"][number]) {
+  return (
+    <div className="footer-link-group">
+      <h2>{heading}</h2>
+      {links.map(({ key, label, link }) => (
+        <SmartLink key={key} href={link}>
+          {label}
+        </SmartLink>
+      ))}
+    </div>
   );
-  const [newsletterFeedback, setNewsletterFeedback] = useState("");
+}
 
-  const handleNewsletterSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const form = event.currentTarget;
-    const formData = new FormData(form);
-    const email = String(formData.get("email") || "");
-
-    setNewsletterStatus("loading");
-    setNewsletterFeedback("");
-
-    const result = await submitMail({
-      type: "newsletter",
-      email,
-    });
-
-    if (!result.ok) {
-      setNewsletterStatus("error");
-      setNewsletterFeedback(result.error || "Something went wrong. Please try again.");
-      return;
-    }
-
-    setNewsletterStatus("success");
-    setNewsletterFeedback(result.message || "Subscribed successfully.");
-    form.reset();
-  };
+export default async function SiteFooter() {
+  const [{ photo, newsletterHeading, columns, copyright }, { footerLogo, instagram, facebook, linkedin }] =
+    await Promise.all([getFooter(), getSiteSettings()]);
+  const socials = [
+    { label: "Facebook", href: facebook, icon: <FacebookIcon /> },
+    { label: "Instagram", href: instagram, icon: <InstagramIcon /> },
+    { label: "LinkedIn", href: linkedin, icon: <LinkedInIcon /> },
+  ];
 
   return (
     <>
       {/* Every page gets the same Dolmen Mall photo strip above the footer. */}
-      <FutureMarquee />
+      <FutureMarquee image={photo} />
       <footer className="site-footer" id="site-footer">
         <div className="footer-top">
           <Link className="footer-brand" href="/" aria-label="Dolmen home">
-            <Image src={footerLogo} alt="Dolmen - Building a better future" />
+            <Image
+              src={footerLogo.src}
+              width={footerLogo.width}
+              height={footerLogo.height}
+              alt="Dolmen - Building a better future"
+            />
           </Link>
 
           <div className="newsletter">
-            <h2>Stay Updated</h2>
-            <form className="newsletter-form" onSubmit={handleNewsletterSubmit} noValidate>
-              <label className="sr-only" htmlFor="email">
-                Email address
-              </label>
-              <input
-                id="email"
-                name="email"
-                type="email"
-                placeholder="Type your email"
-                required
-                suppressHydrationWarning
-              />
-              <button type="submit" disabled={newsletterStatus === "loading"}>
-                {newsletterStatus === "loading" ? "Sending..." : "Subscribe"}
-                <Image src={arrowRight} alt="" aria-hidden="true" />
-              </button>
-            </form>
-            {newsletterFeedback ? (
-              <p className={`newsletter-feedback is-${newsletterStatus}`} role="status">
-                {newsletterFeedback}
-              </p>
-            ) : null}
+            <h2>{newsletterHeading}</h2>
+            <NewsletterForm />
           </div>
         </div>
 
         <nav className="footer-nav" aria-label="Footer">
-          <div className="footer-link-group">
-            <h2>Company</h2>
-            <Link href="/our-group/">About</Link>
-            <a href="#reit">REIT</a>
-            <Link href="/#updates">Updates</Link>
-            <Link href="/career/">Careers</Link>
-            <Link href="/contact/">Contact</Link>
-          </div>
+          {columns.slice(0, 4).map((column) => (
+            <LinkGroup {...column} key={column.key} />
+          ))}
 
-          <div className="footer-link-group">
-            <h2>Malls</h2>
-            <Link href="/dolmen-mall-clifton/">Dolmen Mall Clifton</Link>
-            <Link href="/dolmen-mall-lahore/">Dolmen Mall Lahore</Link>
-            <Link href="/dolmen-mall-tariq-road/">Dolmen Mall Tariq Road</Link>
-            <Link href="/dolmen-mall-hyderi/">Dolmen Mall Hyderi</Link>
-          </div>
-
-          <div className="footer-link-group">
-            <h2>Offices</h2>
-            <Link href="/the-harbour-front/">The Harbour Front</Link>
-            <Link href="/sky-towers/">Sky Towers</Link>
-            <Link href="/corporate-office-block/">Corporate Office Block</Link>
-            <Link href="/executive-tower/">Executive Tower</Link>
-          </div>
-
-          <div className="footer-link-group">
-            <h2>Residences</h2>
-            <Link href="/the-grove-residency/">The Grove Residency</Link>
-            {SHOW_DOLMEN_CITY_ISLAMABAD ? (
-              <>
-                <Link href="/dolmen-city-karachi/">Dolmen City Karachi</Link>
-                <Link href="/dolmen-city-islamabad/">Dolmen City Islamabad</Link>
-                <Link href="/dolmen-residences-islamabad/">Dolmen Residences Islamabad</Link>
-              </>
-            ) : null}
-          </div>
-
-          {/* Entertainment and Retail share the last column, one above the other. */}
-          <div className="footer-nav-stack">
-            <div className="footer-link-group">
-              <h2>Entertainment</h2>
-              <Link href="/sindbads-wonderland/">Sindbad&apos;s Wonderland</Link>
+          {/* Further groups share the last column, one above the other. */}
+          {columns.length > 4 && (
+            <div className="footer-nav-stack">
+              {columns.slice(4).map((column) => (
+                <LinkGroup {...column} key={column.key} />
+              ))}
             </div>
-
-            <div className="footer-link-group">
-              <h2>Retail</h2>
-              <Link href="/giordano/">Giordano</Link>
-              <Link href="/bala-bala/">Bala Bala</Link>
-            </div>
-          </div>
+          )}
         </nav>
 
         <div className="footer-bottom">
           <div className="footer-socials">
-            <a href="#facebook" aria-label="Facebook">
-              <FacebookIcon />
-            </a>
-            <a href="#instagram" aria-label="Instagram">
-              <InstagramIcon />
-            </a>
-            <a
-              href="https://www.linkedin.com/company/dolmengroup/"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="LinkedIn"
-            >
-              <LinkedInIcon />
-            </a>
+            {socials.map(({ label, href, icon }) =>
+              href ? (
+                <SmartLink key={label} href={href} aria-label={label}>
+                  {icon}
+                </SmartLink>
+              ) : null,
+            )}
           </div>
 
           <span className="footer-copy">
-            © 2026 Dolmen Group. All rights reserved. Designed and Developed by{" "}
+            {copyright} Designed and Developed by{" "}
             <a className="footer-credit" href="https://tamatos.com/" target="_blank" rel="noopener noreferrer">
               tamatos
             </a>

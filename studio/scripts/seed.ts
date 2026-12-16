@@ -1,56 +1,42 @@
 /**
- * Copies the updates that were hardcoded in the site into Sanity.
- * Safe to re-run: an update that already exists (published or draft) is left alone.
+ * Copies content that was hardcoded in the site into Sanity.
+ * Safe to re-run: a document that already exists (published or draft) is left alone.
  * Run from the studio folder: npm run seed
  */
 import { createReadStream } from "node:fs";
 import path from "node:path";
 import { getCliClient } from "sanity/cli";
+import { documents } from "./content";
+import type { AssetFile, SeedDocument } from "./content-helpers";
+import { prepare } from "./prepare";
 
 const client = getCliClient({ apiVersion: "2025-02-19" });
 const assets = path.resolve(process.cwd(), "../assets");
 
-const updates = [
-  {
-    _id: "latest-update-grove-move-ins",
-    file: "The Grove Residency.jpg",
-    title: "The Grove Residency - Move ins Started",
-    category: "Residency",
-    year: "2026",
-    description:
-      "A new chapter begins at The Grove Residency as residents start moving into their homes. A proud milestone as our vision of elevated living becomes a reality.",
-    href: "https://groveresidency.com/",
-    order: 1,
-  },
-  {
-    _id: "latest-update-dolmen-auto-show",
-    file: "Dolmen Auto Show.jpg",
-    title: "Dolmen Auto Show",
-    category: "Mall",
-    year: "2026",
-    description:
-      "Experience the world of automobiles at the Dolmen Auto Show, bringing leading car brands together under one roof. Explore the latest models, discover new innovations and get behind the wheel with exclusive...",
-    href: "https://dolmenmalls.com/",
-    order: 2,
-  },
-];
+const uploads = new Map<string, Promise<string>>();
+
+/** Uploads each file once, even when several pages use it. */
+function upload({ _assetType, _assetFile }: AssetFile): Promise<string> {
+  const known = uploads.get(_assetFile);
+  if (known) return known;
+  const stream = createReadStream(path.join(assets, _assetFile));
+  const result = client.assets
+    .upload(_assetType, stream, { filename: path.basename(_assetFile) })
+    .then((asset) => asset._id);
+  uploads.set(_assetFile, result);
+  return result;
+}
 
 async function seed() {
-  for (const { file, ...fields } of updates) {
-    const existing = await client.getDocuments([fields._id, `drafts.${fields._id}`]);
+  for (const document of documents) {
+    const existing = await client.getDocuments([document._id, `drafts.${document._id}`]);
     if (existing.some(Boolean)) {
-      console.log(`Skipped, already in Sanity: ${fields.title}`);
+      console.log(`Skipped, already in Sanity: ${document._id}`);
       continue;
     }
-    const asset = await client.assets.upload("image", createReadStream(path.join(assets, file)), {
-      filename: file,
-    });
-    await client.createIfNotExists({
-      ...fields,
-      _type: "latestUpdate",
-      image: { _type: "image", asset: { _type: "reference", _ref: asset._id } },
-    });
-    console.log(`Added: ${fields.title}`);
+    console.log(`Uploading: ${document._id} ...`);
+    await client.createIfNotExists((await prepare(document, upload)) as SeedDocument);
+    console.log(`Added: ${document._id}`);
   }
 }
 

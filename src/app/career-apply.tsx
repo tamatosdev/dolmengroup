@@ -4,21 +4,8 @@ import Image, { getImageProps } from "next/image";
 import { ChangeEvent, FormEvent, useEffect, useRef, useState } from "react";
 import arrowDown from "../../assets/arrow-down.svg";
 import arrowRight from "../../assets/arrow-right.svg";
-import careerImage from "../../assets/career page/form section image.jpg";
-import careerMobileImage from "../../assets/career page/form section mobile image.jpg";
+import type { CareerForm as CareerFormContent } from "../sanity/pages";
 import { submitCareer } from "./submit-mail";
-
-const locationOptions = ["Karachi", "Lahore", "Islamabad"];
-
-const categoryOptions = [
-  "HR & Talent",
-  "Finance & Accounts",
-  "Real Estate & Leasing",
-  "Mall Operations",
-  "Architecture & Design",
-  "Project Management",
-  "Marketing & PR",
-];
 
 const COVER_LETTER_MAX = 1000;
 const RESUME_MAX_BYTES = 5 * 1024 * 1024;
@@ -37,7 +24,7 @@ function formatSize(bytes: number) {
   return bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-function CareerForm() {
+function CareerForm({ locations, positions }: Pick<CareerFormContent, "locations" | "positions">) {
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [feedback, setFeedback] = useState("");
   const [coverLength, setCoverLength] = useState(0);
@@ -148,8 +135,8 @@ function CareerForm() {
         </label>
         <label className="contact-talk-field contact-talk-select">
           <span>Location *</span>
-          <select name="location" defaultValue={locationOptions[0]} required suppressHydrationWarning>
-            {locationOptions.map((option) => (
+          <select name="location" defaultValue={locations[0]} required suppressHydrationWarning>
+            {locations.map((option) => (
               <option key={option} value={option}>
                 {option}
               </option>
@@ -161,8 +148,8 @@ function CareerForm() {
 
       <label className="contact-talk-field contact-talk-select">
         <span>What position are you applying for? *</span>
-        <select name="category" defaultValue={categoryOptions[0]} required suppressHydrationWarning>
-          {categoryOptions.map((option) => (
+        <select name="category" defaultValue={positions[0]} required suppressHydrationWarning>
+          {positions.map((option) => (
             <option key={option} value={option}>
               {option}
             </option>
@@ -235,10 +222,10 @@ function CareerForm() {
 /** Below this width the image column becomes a 16:11 strip above the form, with its own crop. */
 const MOBILE_MEDIA = "(max-width: 1024px)";
 
-function CareerApplyPicture() {
-  const alt = "Sky Towers glass facades seen from below";
-  const { props: mobileProps } = getImageProps({ src: careerMobileImage, alt, fill: true, sizes: "100vw" });
-  const { props: desktopProps } = getImageProps({ src: careerImage, alt, fill: true, sizes: "50vw" });
+function CareerApplyPicture({ formImage, formMobileImage }: Pick<CareerFormContent, "formImage" | "formMobileImage">) {
+  const { image, alt } = formImage;
+  const { props: mobileProps } = getImageProps({ src: formMobileImage, alt, fill: true, sizes: "100vw" });
+  const { props: desktopProps } = getImageProps({ src: image, alt, fill: true, sizes: "50vw" });
   return (
     <picture>
       <source media={MOBILE_MEDIA} srcSet={mobileProps.srcSet ?? encodeURI(mobileProps.src)} />
@@ -247,7 +234,7 @@ function CareerApplyPicture() {
   );
 }
 
-export default function CareerApply() {
+export default function CareerApply({ locations, positions, formImage, formMobileImage }: CareerFormContent) {
   // Mount the form after hydration so password-manager extensions cannot alter SSR HTML.
   const [formReady, setFormReady] = useState(false);
 
@@ -258,9 +245,9 @@ export default function CareerApply() {
   return (
     <section className="career-apply" id="apply" aria-label="Apply to Dolmen Group">
       <div className="career-apply-media" data-reveal="scale">
-        <CareerApplyPicture />
+        <CareerApplyPicture formImage={formImage} formMobileImage={formMobileImage} />
       </div>
-      {formReady ? <CareerForm /> : <div className="contact-talk-form career-form" aria-hidden="true" />}
+      {formReady ? <CareerForm locations={locations} positions={positions} /> : <div className="contact-talk-form career-form" aria-hidden="true" />}
     </section>
   );
 }
