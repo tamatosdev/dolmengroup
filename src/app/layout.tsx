@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import domenFavicon from "../../assets/domen-favicon.ico";
+import { getSiteSettings } from "../sanity/site";
 import "./globals.css";
 import SmoothScroll from "./smooth-scroll";
 import SiteLoader from "./site-loader";
@@ -35,7 +36,9 @@ const clarityInit = `(function(c,l,a,r,i,t,y){
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
 })(window, document, "clarity", "script", "zls3cxjvaz");`;
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const { loadingLogo } = await getSiteSettings();
+
   return (
     <html
       lang="en"
@@ -47,7 +50,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script type="text/javascript" dangerouslySetInnerHTML={{ __html: clarityInit }} />
       </head>
       <body className="min-h-full flex flex-col">
-        <SiteLoader />
+        <SiteLoader logo={loadingLogo} />
         <SmoothScroll>{children}</SmoothScroll>
       </body>
     </html>

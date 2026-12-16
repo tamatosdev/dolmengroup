@@ -1,27 +1,21 @@
 "use client";
 
-import Image, { type StaticImageData } from "next/image";
+import Image from "next/image";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import arrowDown from "../../assets/arrow-down.svg";
+import type { MenuCard, SocialLinks } from "../sanity/site";
+import MegaMenuSocials from "./mega-menu-socials";
 import { acquireMegaLock, releaseMegaLock } from "./mega-menu-lock";
 import { useIsClient } from "./use-is-client";
 import { useMegaMenuDismiss } from "./use-mega-menu-dismiss";
-import { projectPage } from "./project-pages";
-
-export type MegaCard = {
-  image: StaticImageData;
-  title: string;
-  caption?: string;
-  href?: string;
-};
+import SmartLink from "./smart-link";
 
 type CardsMegaMenuProps = {
   menuKey: string;
   label: string;
-  title: string;
-  panelId: string;
-  cards: MegaCard[];
+  cards: MenuCard[];
+  socials: SocialLinks;
 };
 
 type PanelPosition = {
@@ -33,10 +27,10 @@ const MEGA_MENU_TOP = 90;
 export default function CardsMegaMenu({
   menuKey,
   label,
-  title,
-  panelId,
   cards,
+  socials,
 }: CardsMegaMenuProps) {
+  const panelId = `mega-panel-${menuKey}`;
   const [isOpen, setIsOpen] = useState(false);
   const [isClosing, setIsClosing] = useState(false);
   const [panelPosition, setPanelPosition] = useState<PanelPosition | null>(null);
@@ -161,7 +155,7 @@ export default function CardsMegaMenu({
         aria-controls={panelId}
         onClick={toggleMenu}
       >
-        {label}
+        {label.toUpperCase()}
         <Image className="navigation-arrow" src={arrowDown} alt="" aria-hidden="true" />
       </button>
 
@@ -182,11 +176,11 @@ export default function CardsMegaMenu({
           }
         >
           <div className="mega-panel-toolbar">
-            <p className="mega-panel-title">{title}</p>
+            <p className="mega-panel-title">{label}</p>
             <button
               className="mega-menu-close"
               type="button"
-              aria-label={`Close ${title} menu`}
+              aria-label={`Close ${label} menu`}
               onClick={() => beginClose(true)}
             >
               <span />
@@ -195,34 +189,21 @@ export default function CardsMegaMenu({
           </div>
           <div className="our-group-mega-cards">
             {cards.map((card) => (
-              <a
+              <SmartLink
                 className="our-group-mega-card"
-                href={card.href ?? projectPage(card.title) ?? `#${card.title.toLowerCase().replaceAll(" ", "-").replaceAll("'", "")}`}
-                key={card.title}
+                href={card.link}
+                key={card.key}
                 onClick={() => beginClose()}
               >
-                <Image src={card.image} alt="" fill sizes="(max-width: 1024px) 70vw, 320px" />
+                <Image src={card.image.src} alt="" fill sizes="(max-width: 1024px) 70vw, 320px" />
                 <span className="business-mega-card-shade" />
                 <span className="business-mega-card-copy">
                   <strong>{card.title}</strong>
                 </span>
-              </a>
+              </SmartLink>
             ))}
           </div>
-          <div className="business-mega-footer">
-            <div>
-              <a href="#instagram" onClick={() => beginClose()}>INSTAGRAM</a>
-              <a href="#facebook" onClick={() => beginClose()}>FACEBOOK</a>
-              <a
-                href="https://www.linkedin.com/company/dolmengroup/"
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => beginClose()}
-              >
-                LINKEDIN
-              </a>
-            </div>
-          </div>
+          <MegaMenuSocials socials={socials} onNavigate={() => beginClose()} />
         </div>,
         document.body,
       )}

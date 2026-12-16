@@ -1,4 +1,5 @@
 import Image, { type StaticImageData } from "next/image";
+import { imageQuery, type SanityImage } from "../sanity/image";
 import { sanityQuery } from "../sanity/query";
 import arrowRight from "../../assets/arrow-right.svg";
 import brush from "../../assets/brush.svg";
@@ -7,7 +8,7 @@ import groveResidency from "../../assets/The Grove Residency.jpg";
 
 type Update = {
   id: string;
-  image: StaticImageData | { src: string; width: number; height: number };
+  image: StaticImageData | SanityImage;
   category: string;
   year: string;
   title: string;
@@ -47,11 +48,7 @@ const updatesQuery = `*[_type == "latestUpdate" && defined(image.asset)] | order
   year,
   description,
   href,
-  "image": {
-    "src": image.asset->url + "?w=1400&fit=max&auto=format",
-    "width": image.asset->metadata.dimensions.width,
-    "height": image.asset->metadata.dimensions.height
-  }
+  "image": ${imageQuery("image", 1400)}
 }`;
 
 export default async function LatestUpdates() {
