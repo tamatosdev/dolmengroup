@@ -76,7 +76,7 @@ export const ourGroupPage = defineType({
       type: "array",
       group: "top",
       description: "At least six, so the row fills wide screens.",
-      of: [defineArrayMember({ ...imageField(), name: "stripPhoto" })],
+      of: [defineArrayMember(imageField())],
       validation: (rule) => rule.required().min(6),
     }),
     { ...requiredObject("milestonesHeading", "Heading", "brushHeading"), group: "milestones" },

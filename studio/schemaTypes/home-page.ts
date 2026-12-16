@@ -100,7 +100,7 @@ const homeCareers = defineType({
       title: "Four corner photos",
       type: "array",
       description: "In this order: top left, top right, bottom left, bottom right.",
-      of: [defineArrayMember({ ...imageField({ alt: true }), name: "cornerPhoto" })],
+      of: [defineArrayMember(imageField({ alt: true }))],
       validation: (rule) => rule.required().length(4),
     }),
   ],
