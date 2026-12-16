@@ -4,48 +4,14 @@ import Image from "next/image";
 import type { CSSProperties, PointerEvent as ReactPointerEvent } from "react";
 import { useEffect, useRef, useState } from "react";
 import arrowRight from "../../assets/arrow-right.svg";
-import corporateOfficeBlock from "../../assets/Featured Project/Corporate Office Block.jpg";
-import dolmenCityIslamabad from "../../assets/Dolmen City Islamabad page/web/card.jpg";
-import dolmenResidencesIslamabad from "../../assets/Dolmen Residencies Islamabad/web/hero.jpg";
-import dolmenMallHyderi from "../../assets/Featured Project/Dolmen Mall Hyderi.jpg";
-import dolmenMallClifton from "../../assets/Featured Project/Dolmen Mall Clifton.jpg";
-import dolmenMallLahore from "../../assets/Featured Project/Dolmen Mall Lahore.jpg";
-import dolmenMallTariqRoad from "../../assets/Featured Project/Dolmen Mall Tariq Road.jpg";
-import executiveTower from "../../assets/Featured Project/Executive Tower.jpg";
-import groveResidency from "../../assets/Featured Project/Grove Residency.jpg";
-import harbourFront from "../../assets/Featured Project/The Harbour Front.jpg";
-import skyTower from "../../assets/Featured Project/Sky Towers.jpg";
-import Link from "next/link";
-import { projectHref } from "./project-pages";
-import { SHOW_DOLMEN_CITY_ISLAMABAD } from "./project-visibility";
-
-type Development = {
-  image: typeof dolmenMallClifton;
-  title: string;
-  caption: string;
-};
-
-const developments: Development[] = [
-  ...(SHOW_DOLMEN_CITY_ISLAMABAD
-    ? ([
-        { image: dolmenCityIslamabad, title: "Dolmen City Islamabad", caption: "RESORT STYLE LIVING" },
-        { image: dolmenResidencesIslamabad, title: "Dolmen Residences Islamabad", caption: "CRAFTED FOR MODERN LIVING" },
-      ] satisfies Development[])
-    : []),
-  { image: groveResidency, title: "Grove Residency", caption: "A PLACE CALLED HOME" },
-  { image: dolmenMallLahore, title: "Dolmen Mall Lahore", caption: "DESTINATION OF CHOICE" },
-  { image: skyTower, title: "Sky Towers", caption: "ELEVATED BUSINESS, REDEFINED" },
-  { image: corporateOfficeBlock, title: "Corporate Office Block", caption: "PRESTIGE IN EVERY DETAIL" },
-  { image: dolmenMallClifton, title: "Dolmen Mall Clifton", caption: "REVOLUTIONIZING SHOPPING EXPERIENCE" },
-  { image: dolmenMallHyderi, title: "Dolmen Mall Hyderi", caption: "YOUR NEIGHBORHOOD MALL" },
-  { image: harbourFront, title: "The Harbour Front", caption: "WHERE BUSINESS MEETS THE SEA" },
-  { image: executiveTower, title: "Executive Tower", caption: "THE ADDRESS OF DISTINCTION" },
-  { image: dolmenMallTariqRoad, title: "Dolmen Mall Tariq Road", caption: "AT THE HEART OF KARACHI" },
-];
+import type { DevelopmentCard } from "../sanity/pages";
+import SmartLink from "./smart-link";
 
 const DRAG_THRESHOLD = 64;
 
-export default function FeaturedDevelopments() {
+type FeaturedDevelopmentsProps = { heading: string; cards: DevelopmentCard[] };
+
+export default function FeaturedDevelopments({ heading, cards }: FeaturedDevelopmentsProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [dragOffset, setDragOffset] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
@@ -56,18 +22,18 @@ export default function FeaturedDevelopments() {
   // the track can move before the last card's right edge meets the viewport's right
   // edge. The last step is shorter, so the slider stops exactly there (no empty space).
   const [layout, setLayout] = useState<{ step: number; maxShift: number; view: number } | null>(null);
-  const maxIndex = layout && layout.step > 0 ? Math.ceil(layout.maxShift / layout.step - 0.01) : developments.length - 1;
+  const maxIndex = layout && layout.step > 0 ? Math.ceil(layout.maxShift / layout.step - 0.01) : cards.length - 1;
 
   useEffect(() => {
     const viewport = viewportRef.current;
     const track = viewport?.firstElementChild as HTMLElement | null;
     if (!viewport || !track) return;
     const measure = () => {
-      const cards = track.children;
-      if (cards.length < 2) return;
-      const first = cards[0] as HTMLElement;
-      const second = cards[1] as HTMLElement;
-      const last = cards[cards.length - 1] as HTMLElement;
+      const items = track.children;
+      if (items.length < 2) return;
+      const first = items[0] as HTMLElement;
+      const second = items[1] as HTMLElement;
+      const last = items[items.length - 1] as HTMLElement;
       // The visible area is the viewport minus its side padding, so the last card stops
       // as far from the right edge as the first card starts from the left.
       const style = getComputedStyle(viewport);
@@ -147,7 +113,7 @@ export default function FeaturedDevelopments() {
   return (
     <section className="featured-developments" id="projects" aria-labelledby="featured-developments-title">
       <div className="featured-developments-header">
-        <h2 id="featured-developments-title">Featured Developments</h2>
+        <h2 id="featured-developments-title">{heading}</h2>
         <div className="featured-developments-controls" aria-label="Development navigation">
           <button
             className="featured-developments-arrow is-previous"
@@ -197,17 +163,17 @@ export default function FeaturedDevelopments() {
             }
           }}
         >
-          {developments.map((development) => (
-            <Link
+          {cards.map((card) => (
+            <SmartLink
               className="development-card"
-              href={projectHref(development.title)}
-              key={development.title}
+              href={card.link}
+              key={card.key}
               draggable={false}
             >
               <div className="development-card-media">
                 <Image
                   className="development-card-image"
-                  src={development.image}
+                  src={card.image}
                   alt=""
                   fill
                   sizes="(max-width: 700px) 86vw, 40vw"
@@ -215,14 +181,14 @@ export default function FeaturedDevelopments() {
                 />
               </div>
               <div className="development-card-content">
-                <h3>{development.title}</h3>
-                <span className="development-card-caption">{development.caption}</span>
+                <h3>{card.title}</h3>
+                <span className="development-card-caption">{card.caption}</span>
                 <span className="development-card-explore">
                   Explore
                   <Image src={arrowRight} alt="" aria-hidden="true" />
                 </span>
               </div>
-            </Link>
+            </SmartLink>
           ))}
         </div>
       </div>
@@ -244,7 +210,7 @@ export default function FeaturedDevelopments() {
               // Share of the whole row that has been seen so far.
               width: layout
                 ? `${Math.min(100, ((Math.min(index * layout.step, layout.maxShift) + layout.view) / (layout.maxShift + layout.view)) * 100)}%`
-                : `${((index + 1) / developments.length) * 100}%`,
+                : `${((index + 1) / cards.length) * 100}%`,
             }}
           />
         </button>

@@ -6,17 +6,25 @@
 import { createReadStream } from "node:fs";
 import path from "node:path";
 import { getCliClient } from "sanity/cli";
-import { documents, type SeedDocument } from "./content";
+import { documents } from "./content";
+import type { AssetFile, SeedDocument } from "./content-helpers";
 import { prepare } from "./prepare";
 
 const client = getCliClient({ apiVersion: "2025-02-19" });
 const assets = path.resolve(process.cwd(), "../assets");
 
-async function uploadImage(file: string): Promise<string> {
-  const asset = await client.assets.upload("image", createReadStream(path.join(assets, file)), {
-    filename: path.basename(file),
-  });
-  return asset._id;
+const uploads = new Map<string, Promise<string>>();
+
+/** Uploads each file once, even when several pages use it. */
+function upload({ _assetType, _assetFile }: AssetFile): Promise<string> {
+  const known = uploads.get(_assetFile);
+  if (known) return known;
+  const stream = createReadStream(path.join(assets, _assetFile));
+  const result = client.assets
+    .upload(_assetType, stream, { filename: path.basename(_assetFile) })
+    .then((asset) => asset._id);
+  uploads.set(_assetFile, result);
+  return result;
 }
 
 async function seed() {
@@ -26,7 +34,8 @@ async function seed() {
       console.log(`Skipped, already in Sanity: ${document._id}`);
       continue;
     }
-    await client.createIfNotExists((await prepare(document, uploadImage)) as SeedDocument);
+    console.log(`Uploading: ${document._id} ...`);
+    await client.createIfNotExists((await prepare(document, upload)) as SeedDocument);
     console.log(`Added: ${document._id}`);
   }
 }

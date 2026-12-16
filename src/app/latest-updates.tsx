@@ -1,14 +1,13 @@
-import Image, { type StaticImageData } from "next/image";
+import Image from "next/image";
 import { imageQuery, type SanityImage } from "../sanity/image";
 import { sanityQuery } from "../sanity/query";
 import arrowRight from "../../assets/arrow-right.svg";
-import brush from "../../assets/brush.svg";
-import dolmenAutoShow from "../../assets/Dolmen Auto Show.jpg";
-import groveResidency from "../../assets/The Grove Residency.jpg";
+import type { BrushHeading } from "../sanity/pages";
+import { BrushText } from "./heading";
 
 type Update = {
   id: string;
-  image: StaticImageData | SanityImage;
+  image: SanityImage;
   category: string;
   year: string;
   title: string;
@@ -16,30 +15,6 @@ type Update = {
   /** External site the "Learn More" button opens (in a new tab). */
   href: string;
 };
-
-/** Shown only while Sanity has no published updates. */
-const fallbackUpdates: Update[] = [
-  {
-    id: "grove-residency",
-    image: groveResidency,
-    category: "Residency",
-    year: "2026",
-    title: "The Grove Residency - Move ins Started",
-    description:
-      "A new chapter begins at The Grove Residency as residents start moving into their homes. A proud milestone as our vision of elevated living becomes a reality.",
-    href: "https://groveresidency.com/",
-  },
-  {
-    id: "dolmen-auto-show",
-    image: dolmenAutoShow,
-    category: "Mall",
-    year: "2026",
-    title: "Dolmen Auto Show",
-    description:
-      "Experience the world of automobiles at the Dolmen Auto Show, bringing leading car brands together under one roof. Explore the latest models, discover new innovations and get behind the wheel with exclusive...",
-    href: "https://dolmenmalls.com/",
-  },
-];
 
 const updatesQuery = `*[_type == "latestUpdate" && defined(image.asset)] | order(order asc, _createdAt desc) {
   "id": _id,
@@ -51,26 +26,14 @@ const updatesQuery = `*[_type == "latestUpdate" && defined(image.asset)] | order
   "image": ${imageQuery("image", 1400)}
 }`;
 
-export default async function LatestUpdates() {
-  const published = await sanityQuery<Update[]>(updatesQuery);
-  const updates = published.length > 0 ? published : fallbackUpdates;
+export default async function LatestUpdates({ heading }: { heading: BrushHeading }) {
+  const updates = await sanityQuery<Update[]>(updatesQuery);
+  if (updates.length === 0) return null;
 
   return (
     <section className="latest-updates" id="updates" aria-labelledby="latest-updates-title">
       <h2 id="latest-updates-title">
-        The Latest
-        <br />
-        from{" "}
-        <span>
-          Dolmen.
-          <Image
-            className="title-brush"
-            src={brush}
-            alt=""
-            aria-hidden="true"
-            style={{ width: "100%", height: "14px" }}
-          />
-        </span>
+        <BrushText heading={heading} mark="home" />
       </h2>
 
       <div

@@ -2,19 +2,18 @@
 
 import { useLenis } from "lenis/react";
 import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
-import thumbnail from "../../assets/Dolmanmall-video-thumbnail.jpg";
+import type { HomeHero } from "../sanity/pages";
+import { toLines } from "./heading";
 
 /** Preview loop length while idle / static. */
 const LOOP_END_SECONDS = 12;
 
-const VIDEO_SRC = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/dolmen-video-3.mp4?v=hero-fast1`;
-
 /** Give the <video> its source (once). It is left out of the HTML so the large file
     doesn't compete with the page's CSS and JavaScript on slow connections. */
-function ensureVideoSource(video: HTMLVideoElement) {
+function ensureVideoSource(video: HTMLVideoElement, src: string) {
   if (video.getAttribute("src")) return;
   video.preload = "auto";
-  video.src = VIDEO_SRC;
+  video.src = src;
   video.load();
 }
 
@@ -26,7 +25,9 @@ function PlayIcon() {
   );
 }
 
-export default function DolmenHero() {
+export default function DolmenHero({ heading, text, video: videoUrl, poster }: HomeHero) {
+  const titleLines = toLines(heading);
+  const lastLine = titleLines.pop();
   const lenis = useLenis();
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isExpanded, setIsExpanded] = useState(false);
@@ -76,7 +77,7 @@ export default function DolmenHero() {
 
   const playFullVideo = async () => {
     const video = videoRef.current;
-    if (video) ensureVideoSource(video);
+    if (video) ensureVideoSource(video, videoUrl);
     if (!video) {
       return;
     }
@@ -174,7 +175,7 @@ export default function DolmenHero() {
 
     // Start the video download only once the page itself has loaded (the poster shows
     // until then); never wait more than 6s.
-    const attachSource = () => ensureVideoSource(video);
+    const attachSource = () => ensureVideoSource(video, videoUrl);
     const attachTimer = window.setTimeout(attachSource, 6000);
     if (document.readyState === "complete") {
       attachSource();
@@ -192,7 +193,7 @@ export default function DolmenHero() {
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("pointerdown", unlock);
     };
-  }, []);
+  }, [videoUrl]);
 
   const togglePlayback = () => {
     const video = videoRef.current;
@@ -234,7 +235,7 @@ export default function DolmenHero() {
   return (
     <section
       className={`dolmen-hero${isExpanded ? " is-expanded" : ""}`}
-      aria-label="Building a Better Future"
+      aria-label={[...titleLines, lastLine].join(" ")}
       onClick={handleBannerClick}
     >
       <div className="dolmen-hero-stage">
@@ -245,7 +246,7 @@ export default function DolmenHero() {
           muted
           playsInline
           preload="none"
-          poster={`${thumbnail.src}?v=5`}
+          poster={poster.src}
           aria-hidden="true"
           disablePictureInPicture
           controls={false}
@@ -262,12 +263,14 @@ export default function DolmenHero() {
             Watch Full Video
           </button>
           <h1>
-            <span className="dolmen-hero-title-top">Building a Better</span>
-            <span className="dolmen-hero-title-row">
-              <span className="dolmen-hero-title-future">Future</span>
-              <span className="dolmen-hero-copy">
-                For over 35 years, Dolmen Group has redefined Pakistan’s real estate landscape with landmark destinations.
+            {titleLines.map((line) => (
+              <span className="dolmen-hero-title-top" key={line}>
+                {line}
               </span>
+            ))}
+            <span className="dolmen-hero-title-row">
+              <span className="dolmen-hero-title-future">{lastLine}</span>
+              <span className="dolmen-hero-copy">{text}</span>
             </span>
           </h1>
         </div>

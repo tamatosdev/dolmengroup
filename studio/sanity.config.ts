@@ -1,9 +1,17 @@
 import { defineConfig } from "sanity";
-import { structureTool } from "sanity/structure";
-import { schemaTypes, singletons } from "./schemaTypes";
+import { structureTool, type StructureBuilder } from "sanity/structure";
+import { pages, schemaTypes, settings } from "./schemaTypes";
 
-const singletonTypes = new Set<string>(singletons.map((type) => type.name));
+const singletonTypes = new Set<string>([...pages, ...settings].map((type) => type.name));
 const singletonActions = new Set(["publish", "discardChanges", "restore"]);
+
+const openDirectly = (S: StructureBuilder, types: typeof pages | typeof settings) =>
+  types.map(({ name, title }) =>
+    S.listItem()
+      .id(name)
+      .title(title ?? name)
+      .child(S.document().schemaType(name).documentId(name)),
+  );
 
 export default defineConfig({
   name: "default",
@@ -16,14 +24,11 @@ export default defineConfig({
         S.list()
           .title("Website")
           .items([
+            ...openDirectly(S, pages),
+            S.documentTypeListItem("project"),
             S.documentTypeListItem("latestUpdate"),
             S.divider(),
-            ...singletons.map(({ name, title }) =>
-              S.listItem()
-                .id(name)
-                .title(title ?? name)
-                .child(S.document().schemaType(name).documentId(name)),
-            ),
+            ...openDirectly(S, settings),
           ]),
     }),
   ],

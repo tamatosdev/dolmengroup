@@ -1,8 +1,8 @@
 /** Content that was hardcoded in the site, as Sanity documents. Used by seed.ts. */
 
-/** Stands for an image file in the assets folder; seed.ts uploads it. */
-export type ImageFile = { _imageFile: string };
-const image = (file: string): ImageFile => ({ _imageFile: file });
+import { image, type SeedDocument } from "./content-helpers";
+import { pages } from "./content-pages";
+import { projects } from "./content-projects";
 
 const link = (label: string, href: string) => ({ _type: "textLink", label, link: href });
 const card = (title: string, href: string, file: string) => ({
@@ -17,8 +17,6 @@ const column = (heading: string, links: ReturnType<typeof link>[]) => ({
   heading,
   links,
 });
-
-export type SeedDocument = { _id: string; _type: string; [field: string]: unknown };
 
 export const documents: SeedDocument[] = [
   {
@@ -125,4 +123,6 @@ export const documents: SeedDocument[] = [
     ],
     copyright: "© 2026 Dolmen Group. All rights reserved.",
   },
+  ...pages,
+  ...projects,
 ];

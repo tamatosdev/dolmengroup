@@ -2,9 +2,13 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import contactBanner from "../../assets/contact-banner2.jpg";
+import type { ContactPage } from "../sanity/pages";
+import { toLines } from "./heading";
 
-export default function ContactBanner() {
+type ContactBannerProps = Pick<ContactPage, "heading" | "text" | "image">;
+
+export default function ContactBanner({ heading, text, image }: ContactBannerProps) {
+  const titleLines = toLines(heading);
   const [isVisible, setIsVisible] = useState(false);
   const contentRef = useRef<HTMLDivElement>(null);
   const lastLineRef = useRef<HTMLSpanElement>(null);
@@ -83,7 +87,7 @@ export default function ContactBanner() {
     <section className="contact-banner" aria-labelledby="contact-banner-title">
       <Image
         className="contact-banner-image"
-        src={contactBanner}
+        src={image}
         alt=""
         fill
         priority
@@ -92,15 +96,17 @@ export default function ContactBanner() {
       />
       <div ref={contentRef} className={`contact-banner-content${isVisible ? " is-visible" : ""}`}>
         <h1 id="contact-banner-title">
-          <span className="contact-banner-line">Connect with </span>
-          <span className="contact-banner-line" ref={lastLineRef}>
-            Dolmen
-          </span>
+          {titleLines.map((line, index) => {
+            const isLast = index === titleLines.length - 1;
+            return (
+              <span className="contact-banner-line" key={line} ref={isLast ? lastLineRef : undefined}>
+                {line}
+                {isLast ? null : " "}
+              </span>
+            );
+          })}
         </h1>
-        <p>
-          From landmark developments to everyday experiences, we create spaces that bring people,
-          businesses and communities together.
-        </p>
+        <p>{text}</p>
       </div>
     </section>
   );

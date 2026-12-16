@@ -1,5 +1,5 @@
 import { imageQuery, type SanityImage } from "./image";
-import { sanityQuery } from "./query";
+import { singleton } from "./singleton";
 
 export type TextLink = { key: string; label: string; link: string };
 export type MenuCard = { key: string; title: string; link: string; image: SanityImage };
@@ -29,15 +29,6 @@ export type Footer = {
 };
 
 const cards = `cards[]{ "key": _key, title, link, "image": ${imageQuery("image", 900)} }`;
-
-/** Reads a document the site cannot be built without. */
-async function singleton<T>(id: string, fields: string): Promise<T> {
-  const document = await sanityQuery<T | null>(`*[_id == "${id}"][0]{${fields}}`);
-  if (!document) {
-    throw new Error(`"${id}" is not published in Sanity. Run "npm run seed" in the studio folder.`);
-  }
-  return document;
-}
 
 export const getSiteSettings = () =>
   singleton<SiteSettings>(

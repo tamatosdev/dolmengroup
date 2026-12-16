@@ -1,73 +1,63 @@
-import Link from "next/link";
+import type { Metadata } from "next";
 import Image from "next/image";
 import arrowRight from "../../assets/arrow-right.svg";
-import brush from "../../assets/brush.svg";
+import { getHomePage, toMetadata } from "../sanity/pages";
 import AboutStats from "./about-stats";
-import DolmenHero from "./dolmen-hero";
-import FeaturedDevelopments from "./featured-developments";
-import LatestUpdates from "./latest-updates";
-import ProjectSlides from "./project-slides";
 import ContactSection from "./contact-section";
 import ContactTalk from "./contact-talk";
+import DolmenHero from "./dolmen-hero";
+import FeaturedDevelopments from "./featured-developments";
+import { BrushText, toLines } from "./heading";
+import LatestUpdates from "./latest-updates";
+import ProjectSlides from "./project-slides";
 import SiteFooter from "./site-footer";
 import SiteHeader from "./site-header";
+import SmartLink from "./smart-link";
 
-export default function Home() {
+export async function generateMetadata(): Promise<Metadata> {
+  return toMetadata((await getHomePage()).seo);
+}
+
+export default async function Home() {
+  const { hero, about, latestDevelopments, featuredDevelopments, careers, updatesHeading } = await getHomePage();
+
   return (
     <div className="site-shell" id="top">
       <SiteHeader />
 
-      <DolmenHero />
+      <DolmenHero {...hero} />
 
       <section className="about-section" id="about" aria-labelledby="about-title">
         <h2 className="about-title" id="about-title">
-          Where Life, Business
-          <br />
-          and Cities{" "}
-          <span>
-            Meet.
-            <Image
-              className="title-brush"
-              src={brush}
-              alt=""
-              aria-hidden="true"
-              style={{ width: "100%", height: "14px" }}
-            />
-          </span>
+          <BrushText heading={about.heading} mark="home" />
         </h2>
 
         <div className="about-content">
-          <p className="about-statement">
-            Redefining Spaces. Enriching Lives. Shaping Tomorrow.
-          </p>
+          <p className="about-statement">{about.statement}</p>
 
           <div className="about-copy">
-            <p>
-              For over 35 years, Dolmen Group has redefined Pakistan&apos;s real estate landscape with landmark destinations.
-            </p>
-            <p>
-              We create vibrant spaces from retail and commercial developments to integrated destinations that bring people, businesses and communities together.
-            </p>
-            <Link className="about-button" href="/our-group/">
-              Discover Our Story
+            {toLines(about.text).map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
+            ))}
+            <SmartLink className="about-button" href={about.button.link}>
+              {about.button.label}
               <Image src={arrowRight} alt="" aria-hidden="true" />
-            </Link>
+            </SmartLink>
           </div>
         </div>
 
-        <AboutStats />
+        <AboutStats stats={about.stats} />
       </section>
 
-      <ProjectSlides />
+      <ProjectSlides {...latestDevelopments} />
 
-      <FeaturedDevelopments />
+      <FeaturedDevelopments {...featuredDevelopments} />
 
-      <ContactSection />
+      <ContactSection {...careers} />
 
-      <LatestUpdates />
+      <LatestUpdates heading={updatesHeading} />
 
       <ContactTalk />
-
 
       <SiteFooter />
     </div>

@@ -1,69 +1,42 @@
 import type { CSSProperties } from "react";
 import Image from "next/image";
-import Link from "next/link";
-import groveProjectImage from "../../assets/grove-project-image.jpg";
-// Same photo as the Dolmen City Islamabad page hero.
-import dolmenIslamabadProject from "../../assets/Dolmen City Islamabad page/web/hero-updated-2.jpg";
-import { projectPage } from "./project-pages";
-import { SHOW_DOLMEN_CITY_ISLAMABAD } from "./project-visibility";
+import type { DevelopmentSlide } from "../sanity/pages";
+import SmartLink from "./smart-link";
 
-type ProjectSlide = {
-  image: typeof groveProjectImage;
-  title: string;
-  /** object-position for the photo, when its subject is not in the middle. */
-  imagePosition?: string;
-  /**
-   * object-position on very wide, short windows (wider than 9:4), where the photo
-   * is cropped hard top and bottom; e.g. pin the top edge to keep a subject there.
-   */
-  wideImagePosition?: string;
-  /** A little extra shade, for bright, busy photos behind the white title. */
-  shaded?: boolean;
+/**
+ * object-position for photos whose subject is in an upper corner. `wide` is for
+ * windows wider than 9:4, which crop a 16:9 photo hard top and bottom: it keeps
+ * the area just below the photo's top edge in view.
+ */
+const CORNER_FOCUS = {
+  upperLeft: { normal: "22% 50%", wide: "22% -4.2vw" },
+  upperRight: { normal: "78% 50%", wide: "78% -4.2vw" },
 };
 
-const slides: ProjectSlide[] = [
-  {
-    image: groveProjectImage,
-    title: "Grove Residency Karachi",
-  },
-  ...(SHOW_DOLMEN_CITY_ISLAMABAD
-    ? [
-        {
-          image: dolmenIslamabadProject,
-          title: "Dolmen City Islamabad",
-          // Left of centre so the client's offices (top left) stay in view on phones;
-          // vertically centred so wide screens keep both the offices and the mosque.
-          imagePosition: "22% 50%",
-          // Windows wider than 9:4 can't show both: keep the offices (just below the
-          // photo's top edge, ~9% down) fully in view and let the bottom crop.
-          // The photo is 1600×899, so its height is 56.19vw; -4.2vw lifts it by ~7.5%.
-          wideImagePosition: "22% -4.2vw",
-          shaded: true,
-        } satisfies ProjectSlide,
-      ]
-    : []),
-];
+type ProjectSlidesProps = { heading: string; slides: DevelopmentSlide[] };
 
-export default function ProjectSlides() {
+export default function ProjectSlides({ heading, slides }: ProjectSlidesProps) {
   return (
     <section className="latest-developments" aria-labelledby="latest-developments-title">
       <h2 className="latest-developments-title" id="latest-developments-title">
-        Latest Developments
+        {heading}
       </h2>
 
       <div className="project-slides">
         {slides.map((slide, index) => {
-          const href = projectPage(slide.title);
+          const focus =
+            slide.imageFocus && slide.imageFocus !== "center" ? CORNER_FOCUS[slide.imageFocus] : undefined;
 
           return (
             <article
               className={`project-slide${slide.shaded ? " is-shaded" : ""}`}
-              key={slide.title}
+              key={slide.key}
               style={
-                {
-                  ...(slide.imagePosition ? { "--slide-image-position": slide.imagePosition } : {}),
-                  ...(slide.wideImagePosition ? { "--slide-image-position-wide": slide.wideImagePosition } : {}),
-                } as CSSProperties
+                focus &&
+                ({
+                  "--slide-image-position": focus.normal,
+                  "--slide-image-position-wide": focus.wide,
+                } as CSSProperties)
               }
             >
               <Image
@@ -75,9 +48,9 @@ export default function ProjectSlides() {
                 priority={index === 0}
               />
               <h3 className="project-slides-title">{slide.title}</h3>
-              {href ? (
-                // Covers the whole slide so the image and title both open the project page.
-                <Link className="project-slide-link" href={href} aria-label={slide.title} />
+              {slide.link ? (
+                // Covers the whole slide so the image and title both open the link.
+                <SmartLink className="project-slide-link" href={slide.link} aria-label={slide.title} />
               ) : null}
             </article>
           );

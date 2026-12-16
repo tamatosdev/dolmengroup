@@ -1,6 +1,8 @@
 import Image from "next/image";
+import { getContactPage } from "../sanity/pages";
 import { getSiteSettings } from "../sanity/site";
 import ContactForm from "./contact-form";
+import { BrushText } from "./heading";
 
 function MailIcon() {
   return (
@@ -48,20 +50,18 @@ function PinIcon() {
 }
 
 export default async function ContactTalk() {
-  const { email, phone, address, officeImage } = await getSiteSettings();
+  const [{ email, phone, address, officeImage }, { formHeading, formText, enquiries }] = await Promise.all([
+    getSiteSettings(),
+    getContactPage(),
+  ]);
 
   return (
     <section className="contact-talk" id="contact" aria-labelledby="talk-to-us-title">
       <div className="contact-talk-info">
         <h2 id="talk-to-us-title">
-          Creating places that
-          <br />
-          shape the way cities live
+          <BrushText heading={{ text: formHeading }} />
         </h2>
-        <p className="contact-talk-intro">
-          Whether you&apos;re looking to connect, explore opportunities, discuss partnerships or simply
-          learn more, get in touch with our team and we will be happy to assist.
-        </p>
+        <p className="contact-talk-intro">{formText}</p>
 
         <div className="contact-talk-details">
           <div className="contact-talk-detail">
@@ -95,7 +95,7 @@ export default async function ContactTalk() {
         </div>
       </div>
 
-      <ContactForm />
+      <ContactForm enquiries={enquiries} />
     </section>
   );
 }

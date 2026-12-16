@@ -1,106 +1,89 @@
-import Image, { type StaticImageData } from "next/image";
+import Image from "next/image";
+import type { CSSProperties } from "react";
 import arrowRight from "../../assets/arrow-right.svg";
-import brush from "../../assets/brush.svg";
+import type { BrushHeading, Button, ProjectIntro as ProjectIntroContent } from "../sanity/pages";
+import { BrushLine, toBrushLines, toLines } from "./heading";
+import SmartLink from "./smart-link";
 
-type ProjectIntroProps = {
-  /** Heading lines; `highlight` is appended to the last one with the brush underline. */
-  titleLines: string[];
-  highlight: string;
-  /** Optional words after the highlight on the last line, e.g. "Mall" in "Neighborhood Mall". */
-  titleAfter?: string;
-  paragraphs: string[];
-  /** Optional button under the copy, e.g. the project's own website (opens in a new tab). */
-  cta?: { label: string; href: string };
-  /** Wide image under the copy (left) and tall image beside it (right).
-      Leave both out for a centred, text-only intro. */
-  wideImage?: { src: StaticImageData; alt: string };
-  tallImage?: { src: StaticImageData; alt: string };
-  /** Put the tall image on the left and the copy on the right (desktop only). */
-  reverse?: boolean;
-};
+const delay = (ms: number) => ({ "--reveal-delay": `${ms}ms` }) as CSSProperties;
 
-/** Characters in the longest heading line, so phones can size the heading to keep every line whole. */
-export function longestTitleLine(titleLines: string[], highlight: string, titleAfter?: string) {
-  const lines = titleLines.map((line, index) =>
-    index === titleLines.length - 1 ? [line, highlight, titleAfter].filter(Boolean).join(" ") : line,
-  );
-  return Math.max(...lines.map((line) => line.length));
-}
-
-/** Project inner page intro: heading, copy and two images in a two-column layout,
-    or centred heading and copy when there are no images. */
-export default function ProjectIntro({
-  titleLines,
-  highlight,
-  titleAfter,
-  paragraphs,
-  cta,
-  wideImage,
-  tallImage,
-  reverse = false,
-}: ProjectIntroProps) {
-  const textOnly = !wideImage && !tallImage;
+function IntroTitle({ heading }: { heading: BrushHeading }) {
+  // Phones size the heading by its longest line, so that every line stays whole.
+  const longestLine = Math.max(...toLines(heading.text).map((line) => line.length));
 
   return (
-    <section
-      className={`project-intro${reverse ? " is-reversed" : ""}${textOnly ? " is-text-only" : ""}`}
-      aria-labelledby="project-intro-title"
+    <h2
+      className="project-intro-title"
+      id="project-intro-title"
+      data-reveal
+      style={{ "--intro-title-chars": longestLine } as CSSProperties}
     >
-      <div className="project-intro-main">
-        <h2
-          className="project-intro-title"
-          id="project-intro-title"
-          data-reveal
-          style={{ "--intro-title-chars": longestTitleLine(titleLines, highlight, titleAfter) } as React.CSSProperties}
-        >
-          {titleLines.map((line, index) => (
-            <span className="project-intro-line" key={`${index}-${line}`}>
-              {line}
-              {index === titleLines.length - 1 ? (
-                <>
-                  {line ? " " : null}
-                  <span className="project-intro-highlight">
-                    {highlight}
-                    <Image className="title-brush" src={brush} alt="" aria-hidden="true" />
-                  </span>
-                  {titleAfter ? ` ${titleAfter}` : null}
-                </>
-              ) : null}
-            </span>
-          ))}
-        </h2>
+      {toBrushLines(heading).map((line, index) => (
+        <span className="project-intro-line" key={index}>
+          <BrushLine line={line} />
+        </span>
+      ))}
+    </h2>
+  );
+}
 
-        <div className="project-intro-copy" data-reveal style={{ "--reveal-delay": "120ms" } as React.CSSProperties}>
-          {paragraphs.map((paragraph) => (
-            <p key={paragraph.slice(0, 32)}>{paragraph}</p>
-          ))}
-          {cta ? (
-            <a className="project-intro-button" href={cta.href} target="_blank" rel="noopener noreferrer">
-              {cta.label}
-              <Image src={arrowRight} alt="" aria-hidden="true" />
-              <span className="sr-only"> (opens in a new tab)</span>
-            </a>
-          ) : null}
+function IntroCopy({ text, button, className = "" }: { text: string; button?: Button; className?: string }) {
+  return (
+    <div className={`project-intro-copy${className}`} data-reveal style={delay(120)}>
+      {toLines(text).map((paragraph) => (
+        <p key={paragraph}>{paragraph}</p>
+      ))}
+      {button ? (
+        <SmartLink className="project-intro-button" href={button.link}>
+          {button.label}
+          <Image src={arrowRight} alt="" aria-hidden="true" />
+          {button.link.startsWith("http") ? <span className="sr-only"> (opens in a new tab)</span> : null}
+        </SmartLink>
+      ) : null}
+    </div>
+  );
+}
+
+/** Project page introduction: heading, text and up to two photos, in the layout chosen in Sanity. */
+export default function ProjectIntro({ layout, heading, text, button, wideImage, tallImage }: ProjectIntroContent) {
+  if (layout === "photoBelow") {
+    return (
+      <section className="project-split" aria-labelledby="project-intro-title">
+        <div className="project-split-head">
+          <IntroTitle heading={heading} />
+          <IntroCopy text={text} button={button} className=" project-split-copy" />
         </div>
 
         {wideImage ? (
-          <div
-            className="project-intro-image project-intro-image-wide"
-            data-reveal
-            style={{ "--reveal-delay": "220ms" } as React.CSSProperties}
-          >
-            <Image src={wideImage.src} alt={wideImage.alt} fill sizes="(max-width: 768px) 100vw, 52vw" />
+          <div className="project-split-image" data-reveal="scale">
+            <Image src={wideImage.image} alt={wideImage.alt} fill sizes="100vw" />
+          </div>
+        ) : null}
+      </section>
+    );
+  }
+
+  const textOnly = layout === "textOnly";
+
+  return (
+    <section
+      className={`project-intro${layout === "photosLeft" ? " is-reversed" : ""}${textOnly ? " is-text-only" : ""}`}
+      aria-labelledby="project-intro-title"
+    >
+      <div className="project-intro-main">
+        <IntroTitle heading={heading} />
+        <IntroCopy text={text} button={button} />
+
+        {wideImage && !textOnly ? (
+          <div className="project-intro-image project-intro-image-wide" data-reveal style={delay(220)}>
+            <Image src={wideImage.image} alt={wideImage.alt} fill sizes="(max-width: 768px) 100vw, 52vw" />
           </div>
         ) : null}
       </div>
 
-      {tallImage ? (
-        <div
-          className="project-intro-image project-intro-image-tall"
-          data-reveal
-          style={{ "--reveal-delay": "160ms" } as React.CSSProperties}
-        >
-          <Image src={tallImage.src} alt={tallImage.alt} fill sizes="(max-width: 768px) 100vw, 40vw" />
+      {tallImage && !textOnly ? (
+        <div className="project-intro-image project-intro-image-tall" data-reveal style={delay(160)}>
+          <Image src={tallImage.image} alt={tallImage.alt} fill sizes="(max-width: 768px) 100vw, 40vw" />
         </div>
       ) : null}
     </section>

@@ -6,15 +6,9 @@ import arrowDown from "../../assets/arrow-down.svg";
 import arrowRight from "../../assets/arrow-right.svg";
 import { submitMail } from "./submit-mail";
 
-const enquiryOptions = [
-  "Shopping Mall (Retail Outlets)",
-  "Shopping Mall (Activation, Carts & Kiosks)",
-  "Commercial Offices",
-  "Residential Project",
-  "General Queries",
-];
+type ContactFormProps = { enquiries: string[] };
 
-function FormFields() {
+function FormFields({ enquiries }: ContactFormProps) {
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [feedback, setFeedback] = useState("");
 
@@ -94,8 +88,8 @@ function FormFields() {
 
       <label className="contact-talk-field contact-talk-select">
         <span>What is your enquiry about?</span>
-        <select name="enquiry" defaultValue={enquiryOptions[0]} required suppressHydrationWarning>
-          {enquiryOptions.map((option) => (
+        <select name="enquiry" defaultValue={enquiries[0]} required suppressHydrationWarning>
+          {enquiries.map((option) => (
             <option key={option} value={option}>
               {option}
             </option>
@@ -138,7 +132,7 @@ function FormFields() {
   );
 }
 
-export default function ContactForm() {
+export default function ContactForm({ enquiries }: ContactFormProps) {
   // Mount form after hydration so password-manager extensions cannot alter SSR HTML.
   const [formReady, setFormReady] = useState(false);
 
@@ -146,5 +140,5 @@ export default function ContactForm() {
     setFormReady(true);
   }, []);
 
-  return formReady ? <FormFields /> : <div className="contact-talk-form" aria-hidden="true" />;
+  return formReady ? <FormFields enquiries={enquiries} /> : <div className="contact-talk-form" aria-hidden="true" />;
 }

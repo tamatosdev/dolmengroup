@@ -1,45 +1,26 @@
 "use client";
 
-import Image, { type StaticImageData } from "next/image";
+import Image from "next/image";
 import { useState } from "react";
-import brush from "../../assets/brush.svg";
+import type { ProjectGallery as ProjectGalleryContent } from "../sanity/pages";
+import { BrushText } from "./heading";
 
-type GallerySlide = {
-  src: StaticImageData;
-  title: string;
-};
-
-type ProjectGalleryProps = {
-  /** Heading text before the highlighted word, e.g. "Life at The". */
-  titleLead: React.ReactNode;
-  highlight: string;
-  /** Optional words after the highlight, e.g. "Connects Here" in "Karachi Connects Here". */
-  titleTrail?: string;
-  slides: GallerySlide[];
-  /** Hide the title overlay (and its dark shade) on the large image. */
-  hideCaption?: boolean;
-  /**
-   * Phones only: frame shape and photo position for the large image, e.g.
-   * { aspect: "4 / 3", position: "38% 50%" } to centre a subject that sits
-   * off-centre in the photo. Wider screens are unaffected.
-   */
-  mobileCrop?: { aspect: string; position: string };
+/** Frame and photo position on phones, for a subject a little off the middle of the photo. */
+const PHONE_CROPS = {
+  left: { aspect: "4 / 3", position: "38% 50%" },
+  right: { aspect: "4 / 3", position: "62% 50%" },
 };
 
 /** Project inner page gallery: one large image with its title, every image as a thumbnail. */
-export default function ProjectGallery({ titleLead, highlight, titleTrail, slides, hideCaption = false, mobileCrop }: ProjectGalleryProps) {
+export default function ProjectGallery({ heading, slides, hideCaption, phoneFocus }: ProjectGalleryContent) {
+  const mobileCrop = phoneFocus && phoneFocus !== "center" ? PHONE_CROPS[phoneFocus] : undefined;
   const [activeIndex, setActiveIndex] = useState(0);
   const activeSlide = slides[activeIndex];
 
   return (
     <section className="project-gallery" aria-labelledby="project-gallery-title">
       <h2 className="project-gallery-title" id="project-gallery-title" data-reveal>
-        {titleLead ? <>{titleLead} </> : null}
-        <span className="project-intro-highlight">
-          {highlight}
-          <Image className="title-brush" src={brush} alt="" aria-hidden="true" />
-        </span>
-        {titleTrail ? ` ${titleTrail}` : null}
+        <BrushText heading={heading} />
       </h2>
 
       {/* Frame: on desktop the thumbnails overlay the stage; on phones they sit below it. */}
@@ -58,11 +39,11 @@ export default function ProjectGallery({ titleLead, highlight, titleTrail, slide
           {slides.map((slide, index) => (
             <Image
               className={`project-gallery-image${index === activeIndex ? " is-active" : ""}`}
-              src={slide.src}
+              src={slide.image}
               alt={slide.title}
               fill
               sizes="100vw"
-              key={slide.title}
+              key={slide.key}
               aria-hidden={index !== activeIndex}
             />
           ))}
@@ -82,12 +63,12 @@ export default function ProjectGallery({ titleLead, highlight, titleTrail, slide
               <button
                 className={`project-gallery-thumb${index === activeIndex ? " is-active" : ""}`}
                 type="button"
-                key={slide.title}
+                key={slide.key}
                 onClick={() => setActiveIndex(index)}
                 aria-label={`Show ${slide.title}`}
                 aria-pressed={index === activeIndex}
               >
-                <Image src={slide.src} alt="" fill sizes="(max-width: 640px) 28vw, 12vw" />
+                <Image src={slide.image} alt="" fill sizes="(max-width: 640px) 28vw, 12vw" />
               </button>
             ))}
           </div>

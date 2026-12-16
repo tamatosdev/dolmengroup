@@ -1,53 +1,17 @@
 import type { Metadata } from "next";
-import Image, { getImageProps } from "next/image";
-import brush from "../../../assets/brush.svg";
-import heroImage from "../../../assets/Our group page/web/hero-updated.jpg";
-import heroMobileImage from "../../../assets/Our group page/web/hero-mobile.jpg";
-import rect2 from "../../../assets/Our group page/web/strip/rect-2.jpg";
-import frame406 from "../../../assets/Our group page/web/strip/frame-2147237406.jpg";
-import rect4 from "../../../assets/Our group page/web/strip/rect-4.jpg";
-import frame409 from "../../../assets/Our group page/web/strip/frame-2147237409.jpg";
-import rect5 from "../../../assets/Our group page/web/strip/rect-5.jpg";
-import rect6 from "../../../assets/Our group page/web/strip/rect-6.jpg";
-import frame401 from "../../../assets/Our group page/web/strip/frame-2147237401.jpg";
-import rect7 from "../../../assets/Our group page/web/strip/rect-7.jpg";
-import rect8 from "../../../assets/Our group page/web/strip/rect-8.jpg";
-import rect9 from "../../../assets/Our group page/web/strip/rect-9.jpg";
-import rect10 from "../../../assets/Our group page/web/strip/rect-10.jpg";
-import rect11 from "../../../assets/Our group page/web/strip/rect-11.jpg";
-import frame395 from "../../../assets/Our group page/web/strip/frame-2147237395.jpg";
-import rect0 from "../../../assets/Our group page/web/strip/rect-0.jpg";
-import rect1 from "../../../assets/Our group page/web/strip/rect-1.jpg";
+import type { ReactNode } from "react";
+import { getImageProps } from "next/image";
+import { getOurGroupPage, toMetadata, type OurGroupPage as OurGroupPageContent } from "../../sanity/pages";
 import GroupMilestones from "../group-milestones";
 import GroupStrip from "../group-strip";
+import { BrushText } from "../heading";
 import ScrollReveal from "../scroll-reveal";
 import SiteFooter from "../site-footer";
 import SiteHeader from "../site-header";
 
-export const metadata: Metadata = {
-  title: "Our Group | Dolmen Group",
-  description:
-    "From landmark developments to everyday experiences, Dolmen Group creates spaces that bring people, businesses and communities together.",
-};
-
-/** Auto-slider photos, in the prototype's order (from the "auto slider" folder). */
-const stripImages = [
-  rect2,
-  frame406,
-  rect4,
-  frame409,
-  rect5,
-  rect6,
-  frame401,
-  rect7,
-  rect8,
-  rect9,
-  rect10,
-  rect11,
-  frame395,
-  rect0,
-  rect1,
-];
+export async function generateMetadata(): Promise<Metadata> {
+  return toMetadata((await getOurGroupPage()).seo);
+}
 
 function BuildingIcon() {
   return (
@@ -79,25 +43,24 @@ function GrowthIcon() {
   );
 }
 
-const impacts = [
-  {
-    icon: <BuildingIcon />,
-    title: "Empowering Businesses",
-    text: "Creating world-class destinations that enable businesses to thrive, brands to grow and opportunities to emerge.",
-  },
-  {
-    icon: <PeopleIcon />,
-    title: "Enriching Lives",
-    text: "Shaping meaningful experiences through spaces that bring people together and elevate everyday living.",
-  },
-  {
-    icon: <GrowthIcon />,
-    title: "Building the Future",
-    text: "Driving urban transformation, creating lasting economic value and setting new benchmarks for Pakistan’s real estate landscape.",
-  },
-];
+const icons: Record<OurGroupPageContent["impacts"][number]["icon"], ReactNode> = {
+  building: <BuildingIcon />,
+  people: <PeopleIcon />,
+  growth: <GrowthIcon />,
+};
 
-export default function OurGroupPage() {
+export default async function OurGroupPage() {
+  const {
+    heroImage,
+    heroMobileImage,
+    heroTitle,
+    statement,
+    stripImages,
+    milestonesHeading,
+    milestones,
+    impactHeading,
+    impacts,
+  } = await getOurGroupPage();
   const heroCommon = { alt: "", fill: true, sizes: "100vw", loading: "eager", fetchPriority: "high" } as const;
   const { props: heroDesktop } = getImageProps({ ...heroCommon, src: heroImage });
   const { props: heroMobile } = getImageProps({ ...heroCommon, src: heroMobileImage });
@@ -114,31 +77,26 @@ export default function OurGroupPage() {
           <img {...heroDesktop} alt="" className="group-hero-image" />
         </picture>
         {/* The hero photo already carries the Dolmen logo. */}
-        <h1 className="sr-only">Dolmen Group — Building a Better Future</h1>
+        <h1 className="sr-only">{heroTitle}</h1>
       </section>
 
       <section className="group-statement" aria-labelledby="group-statement-title">
         <h2 className="group-statement-title" id="group-statement-title" data-reveal>
-          From landmark developments to everyday experiences, we create spaces that bring people, businesses and{" "}
-          <span className="project-intro-highlight">
-            communities together
-            <Image className="title-brush" src={brush} alt="" aria-hidden="true" />
-          </span>
-          .
+          <BrushText heading={statement} />
         </h2>
         <GroupStrip images={stripImages} />
       </section>
 
-      <GroupMilestones />
+      <GroupMilestones heading={milestonesHeading} milestones={milestones} />
 
       <section className="group-impact" aria-labelledby="group-impact-title">
         <h2 className="group-impact-title" id="group-impact-title" data-reveal>
-          Dolmen’s <span>Impact</span>
+          <BrushText heading={impactHeading} mark="color" />
         </h2>
         <div className="group-impact-grid">
           {impacts.map((impact) => (
-            <article className="group-impact-card" key={impact.title} data-reveal>
-              <span className="group-impact-icon">{impact.icon}</span>
+            <article className="group-impact-card" key={impact.key} data-reveal>
+              <span className="group-impact-icon">{icons[impact.icon]}</span>
               <h3>{impact.title}</h3>
               <p>{impact.text}</p>
             </article>
