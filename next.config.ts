@@ -14,6 +14,7 @@ const nextConfig: NextConfig = {
   assetPrefix: basePath ? `${basePath}/` : undefined,
   env: {
     NEXT_PUBLIC_BASE_PATH: basePath,
+    BUILD_STAMP: String(Date.now()),
   },
 };
 

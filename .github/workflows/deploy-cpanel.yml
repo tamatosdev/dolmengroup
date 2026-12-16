@@ -1,0 +1,71 @@
+name: Deploy live site (cPanel)
+
+# Builds master with the content currently published in Sanity and uploads it to
+# dolmengroup.com. Started by the Sanity webhook on publish, or by hand from the
+# Actions tab. A run started by hand is a dry run unless the box is unticked.
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Only list what would change, upload nothing
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+# Never stop an upload halfway. If several publishes arrive during a run, GitHub
+# keeps only the newest waiting, and that run picks up all of the content.
+concurrency:
+  group: cpanel
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run build
+
+      # The server's mail folder holds SMTP and Odoo settings that are not in git.
+      # Leaving it out means mail/send.php changes must be uploaded by hand.
+      - name: Keep the mail folder out of the upload
+        run: rm -rf out/mail
+
+      - name: Check that the FTP account opens the website folder
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          listing=$(curl -sS --ssl-reqd --list-only --user "$FTP_USERNAME:$FTP_PASSWORD" "ftp://$FTP_SERVER/" | tr -d '\r')
+          for name in _next mail index.html; do
+            if ! grep -qx "$name" <<< "$listing"; then
+              echo "::error::$name not found. The FTP account must open directly in public_html."
+              exit 1
+            fi
+          done
+
+      # Pinned to the v4.4.0 commit because this step receives the FTP password.
+      # It deletes only files that an earlier run of this workflow uploaded.
+      - name: Upload
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          security: strict
+          local-dir: ./out/
+          server-dir: ./
+          dry-run: ${{ inputs.dry_run }}

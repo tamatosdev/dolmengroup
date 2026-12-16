@@ -1,11 +1,13 @@
-import Image from "next/image";
+import Image, { type StaticImageData } from "next/image";
+import { sanityQuery } from "../sanity/query";
 import arrowRight from "../../assets/arrow-right.svg";
 import brush from "../../assets/brush.svg";
 import dolmenAutoShow from "../../assets/Dolmen Auto Show.jpg";
 import groveResidency from "../../assets/The Grove Residency.jpg";
 
 type Update = {
-  image: typeof groveResidency;
+  id: string;
+  image: StaticImageData | { src: string; width: number; height: number };
   category: string;
   year: string;
   title: string;
@@ -14,8 +16,10 @@ type Update = {
   href: string;
 };
 
-const updates: Update[] = [
+/** Shown only while Sanity has no published updates. */
+const fallbackUpdates: Update[] = [
   {
+    id: "grove-residency",
     image: groveResidency,
     category: "Residency",
     year: "2026",
@@ -25,6 +29,7 @@ const updates: Update[] = [
     href: "https://groveresidency.com/",
   },
   {
+    id: "dolmen-auto-show",
     image: dolmenAutoShow,
     category: "Mall",
     year: "2026",
@@ -35,7 +40,24 @@ const updates: Update[] = [
   },
 ];
 
-export default function LatestUpdates() {
+const updatesQuery = `*[_type == "latestUpdate" && defined(image.asset)] | order(order asc, _createdAt desc) {
+  "id": _id,
+  title,
+  category,
+  year,
+  description,
+  href,
+  "image": {
+    "src": image.asset->url + "?w=1400&fit=max&auto=format",
+    "width": image.asset->metadata.dimensions.width,
+    "height": image.asset->metadata.dimensions.height
+  }
+}`;
+
+export default async function LatestUpdates() {
+  const published = await sanityQuery<Update[]>(updatesQuery);
+  const updates = published.length > 0 ? published : fallbackUpdates;
+
   return (
     <section className="latest-updates" id="updates" aria-labelledby="latest-updates-title">
       <h2 id="latest-updates-title">
@@ -59,7 +81,7 @@ export default function LatestUpdates() {
         style={{ "--updates-count": Math.min(updates.length, 3) } as React.CSSProperties}
       >
         {updates.map((update) => (
-          <article className="latest-update-card" key={update.title}>
+          <article className="latest-update-card" key={update.id}>
             <div className="latest-update-media">
               <Image className="latest-update-image" src={update.image} alt={update.title} />
             </div>
