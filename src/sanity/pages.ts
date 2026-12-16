@@ -23,7 +23,13 @@ export type PageHero = {
   lightShadeRight?: boolean;
 };
 
-export type HomeHero = { heading: string; text: string; video: string; poster: SanityImage };
+export type HomeHero = {
+  headingTop: string;
+  headingBottom: string;
+  text: string;
+  video: string;
+  poster: SanityImage;
+};
 export type DevelopmentSlide = {
   key: string;
   title: string;
@@ -134,7 +140,7 @@ const pageHero = `hero{
 export const getHomePage = () =>
   singleton<HomePage>(
     "homePage",
-    `hero{ heading, text, "video": video.asset->url, "poster": ${imageQuery("poster", HERO_WIDTH)} },
+    `hero{ headingTop, headingBottom, text, "video": video.asset->url, "poster": ${imageQuery("poster", HERO_WIDTH)} },
     about{ heading, statement, text, button, ${stats} },
     latestDevelopments{
       heading,

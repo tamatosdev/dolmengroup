@@ -34,8 +34,9 @@ const homeHero = defineType({
   title: "Video at the top",
   type: "object",
   fields: [
-    headingLines("heading", { title: "Title", description: "Two lines. The text shows beside the second one." }),
-    copy("text", { title: "Text beside the title" }),
+    line("headingTop", { title: "Upper heading" }),
+    line("headingBottom", { title: "Lower heading" }),
+    copy("text", { title: "Text beside the lower heading" }),
     defineField({
       name: "video",
       type: "file",

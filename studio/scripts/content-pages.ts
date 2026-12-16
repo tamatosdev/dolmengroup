@@ -23,7 +23,8 @@ const homePage: SeedDocument = {
   _id: "homePage",
   _type: "homePage",
   hero: {
-    heading: "Building a Better\nFuture",
+    headingTop: "Building a Better",
+    headingBottom: "Future",
     text: "For over 35 years, Dolmen Group has redefined Pakistan’s real estate landscape with landmark destinations.",
     video: video("dolmen-video-3.mp4"),
     poster: image("Dolmanmall-video-thumbnail.jpg"),
