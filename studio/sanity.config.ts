@@ -1,5 +1,6 @@
 import { defineConfig } from "sanity";
 import { structureTool, type StructureBuilder } from "sanity/structure";
+import { DolmenIcon } from "./dolmen-icon";
 import { pages, schemaTypes, settings } from "./schemaTypes";
 
 const singletonTypes = new Set<string>([...pages, ...settings].map((type) => type.name));
@@ -16,6 +17,7 @@ const openDirectly = (S: StructureBuilder, types: typeof pages | typeof settings
 export default defineConfig({
   name: "default",
   title: "Dolmen Group",
+  icon: DolmenIcon,
   projectId: "b7x28zi8",
   dataset: "production",
   plugins: [
