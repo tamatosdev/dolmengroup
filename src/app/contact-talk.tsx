@@ -50,7 +50,7 @@ function PinIcon() {
 }
 
 export default async function ContactTalk() {
-  const [{ email, phone, address, officeImage }, { formHeading, formText, enquiries }] = await Promise.all([
+  const [{ email, phone, address, officeImage }, { formHeading, formText, enquiries, formFields }] = await Promise.all([
     getSiteSettings(),
     getContactPage(),
   ]);
@@ -95,7 +95,7 @@ export default async function ContactTalk() {
         </div>
       </div>
 
-      <ContactForm enquiries={enquiries} />
+      <ContactForm enquiries={enquiries} fields={formFields} />
     </section>
   );
 }

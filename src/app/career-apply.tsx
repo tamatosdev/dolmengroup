@@ -24,7 +24,11 @@ function formatSize(bytes: number) {
   return bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-function CareerForm({ locations, positions }: Pick<CareerFormContent, "locations" | "positions">) {
+function CareerForm({
+  locations,
+  positions,
+  formFields: fields,
+}: Pick<CareerFormContent, "locations" | "positions" | "formFields">) {
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [feedback, setFeedback] = useState("");
   const [coverLength, setCoverLength] = useState(0);
@@ -119,22 +123,22 @@ function CareerForm({ locations, positions }: Pick<CareerFormContent, "locations
     <form className="contact-talk-form career-form" onSubmit={handleSubmit} noValidate>
       <div className="contact-talk-form-row">
         <label className="contact-talk-field">
-          <span>Name *</span>
-          <input type="text" name="name" placeholder="Insert your name" required autoComplete="name" suppressHydrationWarning />
+          <span>{fields.nameLabel} *</span>
+          <input type="text" name="name" placeholder={fields.namePlaceholder} required autoComplete="name" suppressHydrationWarning />
         </label>
         <label className="contact-talk-field">
-          <span>Phone Number *</span>
-          <input type="tel" name="phone" placeholder="+92 333 000-0000" required autoComplete="tel" suppressHydrationWarning />
+          <span>{fields.phoneLabel} *</span>
+          <input type="tel" name="phone" placeholder={fields.phonePlaceholder} required autoComplete="tel" suppressHydrationWarning />
         </label>
       </div>
 
       <div className="contact-talk-form-row">
         <label className="contact-talk-field">
-          <span>Email *</span>
-          <input type="email" name="email" placeholder="myemail@email.com" required autoComplete="email" suppressHydrationWarning />
+          <span>{fields.emailLabel} *</span>
+          <input type="email" name="email" placeholder={fields.emailPlaceholder} required autoComplete="email" suppressHydrationWarning />
         </label>
         <label className="contact-talk-field contact-talk-select">
-          <span>Location *</span>
+          <span>{fields.locationLabel} *</span>
           <select name="location" defaultValue={locations[0]} required suppressHydrationWarning>
             {locations.map((option) => (
               <option key={option} value={option}>
@@ -147,7 +151,7 @@ function CareerForm({ locations, positions }: Pick<CareerFormContent, "locations
       </div>
 
       <label className="contact-talk-field contact-talk-select">
-        <span>What position are you applying for? *</span>
+        <span>{fields.positionLabel} *</span>
         <select name="category" defaultValue={positions[0]} required suppressHydrationWarning>
           {positions.map((option) => (
             <option key={option} value={option}>
@@ -159,7 +163,7 @@ function CareerForm({ locations, positions }: Pick<CareerFormContent, "locations
       </label>
 
       <div className="contact-talk-field">
-        <span id="career-resume-label">Upload your Resume *</span>
+        <span id="career-resume-label">{fields.resumeLabel} *</span>
         <label className={`career-upload${resume ? " has-file" : ""}`}>
           <input
             ref={resumeInput}
@@ -175,17 +179,17 @@ function CareerForm({ locations, positions }: Pick<CareerFormContent, "locations
             <UploadIcon />
           </span>
           <span className="career-upload-text">
-            <strong>{resume ? resume.name : "Upload CV"}</strong>
-            <small>{resume ? `${formatSize(resume.size)} · Click to change` : "PDF, DOC, DOCX · Max 5 MB"}</small>
+            <strong>{resume ? resume.name : fields.uploadText}</strong>
+            <small>{resume ? `${formatSize(resume.size)} · Click to change` : fields.uploadHint}</small>
           </span>
         </label>
       </div>
 
       <label className="contact-talk-field career-cover">
-        <span>Cover Letter</span>
+        <span>{fields.coverLetterLabel}</span>
         <textarea
           name="coverLetter"
-          placeholder="Tell us about yourself and why you would like to join Dolmen Group..."
+          placeholder={fields.coverLetterPlaceholder}
           rows={6}
           maxLength={COVER_LETTER_MAX}
           onChange={(event) => setCoverLength(event.target.value.length)}
@@ -206,7 +210,7 @@ function CareerForm({ locations, positions }: Pick<CareerFormContent, "locations
       </label>
 
       <button className="contact-talk-submit" type="submit" disabled={status === "loading"}>
-        {status === "loading" ? "Sending..." : "Submit Application"}
+        {status === "loading" ? "Sending..." : fields.button}
         <Image src={arrowRight} alt="" aria-hidden="true" />
       </button>
 
@@ -234,7 +238,7 @@ function CareerApplyPicture({ formImage, formMobileImage }: Pick<CareerFormConte
   );
 }
 
-export default function CareerApply({ locations, positions, formImage, formMobileImage }: CareerFormContent) {
+export default function CareerApply({ locations, positions, formFields, formImage, formMobileImage }: CareerFormContent) {
   // Mount the form after hydration so password-manager extensions cannot alter SSR HTML.
   const [formReady, setFormReady] = useState(false);
 
@@ -247,7 +251,7 @@ export default function CareerApply({ locations, positions, formImage, formMobil
       <div className="career-apply-media" data-reveal="scale">
         <CareerApplyPicture formImage={formImage} formMobileImage={formMobileImage} />
       </div>
-      {formReady ? <CareerForm locations={locations} positions={positions} /> : <div className="contact-talk-form career-form" aria-hidden="true" />}
+      {formReady ? <CareerForm locations={locations} positions={positions} formFields={formFields} /> : <div className="contact-talk-form career-form" aria-hidden="true" />}
     </section>
   );
 }

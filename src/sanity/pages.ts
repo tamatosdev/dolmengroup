@@ -102,11 +102,34 @@ export type OurGroupPage = {
   seo: Seo;
 };
 
+export type ContactFormFields = {
+  nameLabel: string;
+  namePlaceholder: string;
+  phoneLabel: string;
+  phonePlaceholder: string;
+  emailLabel: string;
+  emailPlaceholder: string;
+  enquiryLabel: string;
+  messageLabel: string;
+  messagePlaceholder: string;
+  button: string;
+};
+export type CareerFormFields = Omit<ContactFormFields, "enquiryLabel" | "messageLabel" | "messagePlaceholder"> & {
+  locationLabel: string;
+  positionLabel: string;
+  resumeLabel: string;
+  uploadText: string;
+  uploadHint: string;
+  coverLetterLabel: string;
+  coverLetterPlaceholder: string;
+};
+
 export type CareerForm = {
   formImage: PhotoWithAlt;
   formMobileImage: SanityImage;
   locations: string[];
   positions: string[];
+  formFields: CareerFormFields;
 };
 export type CareerPage = CareerForm & {
   hero: PageHero;
@@ -123,6 +146,7 @@ export type ContactPage = {
   formHeading: string;
   formText: string;
   enquiries: string[];
+  formFields: ContactFormFields;
   seo: Seo;
 };
 
@@ -193,7 +217,7 @@ export const getOurGroupPage = () =>
 export const getCareerPage = () =>
   singleton<CareerPage>(
     "careerPage",
-    `${pageHero}, locations, positions, discoverHeading, discoverText, seo,
+    `${pageHero}, locations, positions, formFields, discoverHeading, discoverText, seo,
     "formImage": ${photoQuery("formImage", CARD_WIDTH)},
     "formMobileImage": ${imageQuery("formMobileImage", 1600)},
     areas[]{ "key": _key, icon, title, text }`,
@@ -202,7 +226,7 @@ export const getCareerPage = () =>
 export const getContactPage = () =>
   singleton<ContactPage>(
     "contactPage",
-    `heading, text, formHeading, formText, enquiries, seo, "image": ${imageQuery("image", HERO_WIDTH)}`,
+    `heading, text, formHeading, formText, enquiries, formFields, seo, "image": ${imageQuery("image", HERO_WIDTH)}`,
   );
 
 export const toMetadata = (seo: Seo | null | undefined, fallback: Seo = {}): Metadata => ({

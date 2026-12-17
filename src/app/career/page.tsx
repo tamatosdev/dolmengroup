@@ -38,7 +38,7 @@ const icons: Record<CareerPageContent["areas"][number]["icon"], ReactNode> = {
 };
 
 export default async function CareerPage() {
-  const { hero, discoverHeading, discoverText, areas, locations, positions, formImage, formMobileImage } =
+  const { hero, discoverHeading, discoverText, areas, locations, positions, formFields, formImage, formMobileImage } =
     await getCareerPage();
 
   return (
@@ -48,6 +48,7 @@ export default async function CareerPage() {
       <CareerApply
         locations={locations}
         positions={positions}
+        formFields={formFields}
         formImage={formImage}
         formMobileImage={formMobileImage}
       />

@@ -1,6 +1,7 @@
 import { brushHeading, button, pageHero, seo, stat } from "./blocks";
 import { textLink } from "./fields";
 import { footer } from "./footer";
+import { careerFormFields, contactFormFields } from "./form-fields";
 import { developmentCard, developmentSlide, homePage, homeSections } from "./home-page";
 import { careerArea, careerPage, contactPage, impactCard, milestone, ourGroupPage } from "./inner-pages";
 import { latestUpdate } from "./latest-update";
@@ -21,6 +22,8 @@ export const schemaTypes = [
   brushHeading,
   button,
   careerArea,
+  careerFormFields,
+  contactFormFields,
   developmentCard,
   developmentSlide,
   gallerySlide,
