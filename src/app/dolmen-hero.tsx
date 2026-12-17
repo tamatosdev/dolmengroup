@@ -3,7 +3,6 @@
 import { useLenis } from "lenis/react";
 import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
 import type { HomeHero } from "../sanity/pages";
-import { toLines } from "./heading";
 
 /** Preview loop length while idle / static. */
 const LOOP_END_SECONDS = 12;
@@ -25,9 +24,7 @@ function PlayIcon() {
   );
 }
 
-export default function DolmenHero({ heading, text, video: videoUrl, poster }: HomeHero) {
-  const titleLines = toLines(heading);
-  const lastLine = titleLines.pop();
+export default function DolmenHero({ headingTop, headingBottom, text, video: videoUrl, poster }: HomeHero) {
   const lenis = useLenis();
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isExpanded, setIsExpanded] = useState(false);
@@ -235,7 +232,7 @@ export default function DolmenHero({ heading, text, video: videoUrl, poster }: H
   return (
     <section
       className={`dolmen-hero${isExpanded ? " is-expanded" : ""}`}
-      aria-label={[...titleLines, lastLine].join(" ")}
+      aria-label={`${headingTop} ${headingBottom}`}
       onClick={handleBannerClick}
     >
       <div className="dolmen-hero-stage">
@@ -263,13 +260,9 @@ export default function DolmenHero({ heading, text, video: videoUrl, poster }: H
             Watch Full Video
           </button>
           <h1>
-            {titleLines.map((line) => (
-              <span className="dolmen-hero-title-top" key={line}>
-                {line}
-              </span>
-            ))}
+            <span className="dolmen-hero-title-top">{headingTop}</span>
             <span className="dolmen-hero-title-row">
-              <span className="dolmen-hero-title-future">{lastLine}</span>
+              <span className="dolmen-hero-title-future">{headingBottom}</span>
               <span className="dolmen-hero-copy">{text}</span>
             </span>
           </h1>

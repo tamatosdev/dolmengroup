@@ -44,6 +44,14 @@ export const siteSettings = defineType({
     { ...imageField({ name: "headerLogo", title: "Menu logo" }), group: "logos" },
     { ...imageField({ name: "footerLogo", title: "Footer logo" }), group: "logos" },
     { ...imageField({ name: "loadingLogo", title: "Loading screen logo" }), group: "logos" },
+    defineField({
+      name: "favicon",
+      title: "Browser tab icon (favicon)",
+      type: "image",
+      group: "logos",
+      description: "Square PNG, at least 192 × 192px. Leave empty to keep the current icon.",
+      options: { accept: "image/png" },
+    }),
   ],
   preview: { prepare: () => ({ title: "Site settings" }) },
 });

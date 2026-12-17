@@ -4,11 +4,12 @@ import Image from "next/image";
 import { FormEvent, useEffect, useState } from "react";
 import arrowDown from "../../assets/arrow-down.svg";
 import arrowRight from "../../assets/arrow-right.svg";
+import type { ContactFormFields } from "../sanity/pages";
 import { submitMail } from "./submit-mail";
 
-type ContactFormProps = { enquiries: string[] };
+type ContactFormProps = { enquiries: string[]; fields: ContactFormFields };
 
-function FormFields({ enquiries }: ContactFormProps) {
+function FormFields({ enquiries, fields }: ContactFormProps) {
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [feedback, setFeedback] = useState("");
 
@@ -51,22 +52,22 @@ function FormFields({ enquiries }: ContactFormProps) {
     <form className="contact-talk-form" onSubmit={handleSubmit} noValidate>
       <div className="contact-talk-form-row">
         <label className="contact-talk-field">
-          <span>Name *</span>
+          <span>{fields.nameLabel} *</span>
           <input
             type="text"
             name="name"
-            placeholder="Insert your name"
+            placeholder={fields.namePlaceholder}
             required
             autoComplete="name"
             suppressHydrationWarning
           />
         </label>
         <label className="contact-talk-field">
-          <span>Phone Number *</span>
+          <span>{fields.phoneLabel} *</span>
           <input
             type="tel"
             name="phone"
-            placeholder="+92 333 000-0000"
+            placeholder={fields.phonePlaceholder}
             required
             autoComplete="tel"
             suppressHydrationWarning
@@ -75,11 +76,11 @@ function FormFields({ enquiries }: ContactFormProps) {
       </div>
 
       <label className="contact-talk-field">
-        <span>Email *</span>
+        <span>{fields.emailLabel} *</span>
         <input
           type="email"
           name="email"
-          placeholder="myemail@email.com"
+          placeholder={fields.emailPlaceholder}
           required
           autoComplete="email"
           suppressHydrationWarning
@@ -87,7 +88,7 @@ function FormFields({ enquiries }: ContactFormProps) {
       </label>
 
       <label className="contact-talk-field contact-talk-select">
-        <span>What is your enquiry about?</span>
+        <span>{fields.enquiryLabel}</span>
         <select name="enquiry" defaultValue={enquiries[0]} required suppressHydrationWarning>
           {enquiries.map((option) => (
             <option key={option} value={option}>
@@ -99,10 +100,10 @@ function FormFields({ enquiries }: ContactFormProps) {
       </label>
 
       <label className="contact-talk-field">
-        <span>Message *</span>
+        <span>{fields.messageLabel} *</span>
         <textarea
           name="message"
-          placeholder="Type your message..."
+          placeholder={fields.messagePlaceholder}
           rows={6}
           required
           suppressHydrationWarning
@@ -119,7 +120,7 @@ function FormFields({ enquiries }: ContactFormProps) {
       </label>
 
       <button className="contact-talk-submit" type="submit" disabled={status === "loading"}>
-        {status === "loading" ? "Sending..." : "Send Message"}
+        {status === "loading" ? "Sending..." : fields.button}
         <Image src={arrowRight} alt="" aria-hidden="true" />
       </button>
 
@@ -132,7 +133,7 @@ function FormFields({ enquiries }: ContactFormProps) {
   );
 }
 
-export default function ContactForm({ enquiries }: ContactFormProps) {
+export default function ContactForm({ enquiries, fields }: ContactFormProps) {
   // Mount form after hydration so password-manager extensions cannot alter SSR HTML.
   const [formReady, setFormReady] = useState(false);
 
@@ -140,5 +141,5 @@ export default function ContactForm({ enquiries }: ContactFormProps) {
     setFormReady(true);
   }, []);
 
-  return formReady ? <FormFields enquiries={enquiries} /> : <div className="contact-talk-form" aria-hidden="true" />;
+  return formReady ? <FormFields enquiries={enquiries} fields={fields} /> : <div className="contact-talk-form" aria-hidden="true" />;
 }

@@ -12,7 +12,12 @@ const inter = Inter({
   display: "swap",
 });
 
-export const metadata: Metadata = {
+export async function generateMetadata(): Promise<Metadata> {
+  const { favicon } = await getSiteSettings();
+  return { ...metadata, icons: { icon: favicon?.src ?? domenFavicon.src } };
+}
+
+const metadata: Metadata = {
   title: "Dolmen Group",
   description: "Dolmen Group develops landmark malls, offices and residences across Pakistan.",
   icons: {

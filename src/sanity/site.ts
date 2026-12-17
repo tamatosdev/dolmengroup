@@ -19,6 +19,7 @@ export type SiteSettings = SocialLinks & {
   headerLogo: SanityImage;
   footerLogo: SanityImage;
   loadingLogo: SanityImage;
+  favicon: SanityImage | null;
 };
 
 export type Footer = {
@@ -37,7 +38,10 @@ export const getSiteSettings = () =>
     "officeImage": ${imageQuery("officeImage", 1600)},
     "headerLogo": ${imageQuery("headerLogo")},
     "footerLogo": ${imageQuery("footerLogo")},
-    "loadingLogo": ${imageQuery("loadingLogo")}`,
+    "loadingLogo": ${imageQuery("loadingLogo")},
+    "favicon": select(defined(favicon.asset) => {
+      "src": favicon.asset->url + "?w=192&h=192&fit=crop&fm=png", "width": 192, "height": 192
+    })`,
   );
 
 export const getMenuItems = async () => {
